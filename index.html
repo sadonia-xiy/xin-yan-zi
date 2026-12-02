@@ -926,7 +926,7 @@ function ticketText(){
     if(RESULT.cap) head+="　校准："+RESULT.cap.right+"/"+RESULT.cap.total;
     if(RESULT.cms.length) head+="　模式："+RESULT.cms.map(function(c){return c.name;}).join("、");
   }
-  return head+"\n"+parts.join(" ")+"\n回放："+liveBase()+"?a="+encodeAns();
+  return head+"\n"+liveBase()+"?a="+encodeAns();
 }
 function toast(msg){
   var t=document.getElementById("toast");

@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>心眼子测试 · 第二版</title>
+<style>
+:root{
+  --paper:#F4EDE2; --paper2:#FBF6EE; --ink:#2B2620; --brown:#6B4A33;
+  --accent:#9A6B45; --gold:#B08A52; --line:#D6C5B0; --muted:#8A7C6D; --soft:#EADFD1;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(154,107,69,.07), transparent 45%),
+    radial-gradient(circle at 88% 84%, rgba(107,74,51,.05), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(120,96,70,.025) 0 1px, transparent 1px 3px);
+  color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.8;
+  -webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:660px;margin:0 auto;padding:26px 20px 56px}
+.screen{display:none}
+.screen.on{display:block;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kicker{font-size:11px;letter-spacing:.3em;color:var(--muted);text-align:center;margin-bottom:22px}
+h1{font-size:31px;line-height:1.4;font-weight:700;margin:0 0 10px;text-align:center;color:var(--brown);letter-spacing:.03em}
+.sub{text-align:center;color:var(--muted);font-size:14.5px;margin-bottom:26px}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin:14px 0;
+  box-shadow:0 10px 24px -20px rgba(60,40,25,.4)}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--brown);letter-spacing:.05em}
+.card p{margin:0 0 6px;font-size:14px;color:#463E35}
+.card p:last-child{margin-bottom:0}
+.btn{display:block;width:100%;border:1px solid var(--brown);background:var(--brown);color:#FBF6EE;
+  font-family:var(--serif);font-size:16px;letter-spacing:.1em;padding:13px;border-radius:3px;cursor:pointer;margin-top:20px}
+.btn.ghost{background:transparent;color:var(--brown)}
+
+.bar{position:sticky;top:0;z-index:5;background:linear-gradient(var(--paper) 72%,rgba(244,237,226,0));padding:10px 0 10px}
+.bar .track{height:2px;background:var(--soft);border-radius:2px;overflow:hidden}
+.bar .fill{height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.bar .meta{display:flex;justify-content:center;font-size:11.5px;color:var(--muted);letter-spacing:.18em;margin-top:7px}
+.q{font-size:18.5px;line-height:1.7;margin:6px 0 18px;font-weight:400}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  background:var(--paper2);border:1px solid var(--line);border-radius:3px;padding:13px 15px;
+  font-family:var(--serif);font-size:14.8px;line-height:1.65;color:#3B342C;transition:.15s}
+.opt:hover{border-color:var(--accent)}
+.opt .k{flex:0 0 20px;height:20px;border:1px solid var(--line);border-radius:50%;font-size:11px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);margin-top:3px}
+.opt.sel{border-color:var(--brown);background:#F7F0E5}
+.opt.sel .k{background:var(--brown);border-color:var(--brown);color:#FBF6EE}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--brown);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif)}
+.arrow.off{opacity:.25;pointer-events:none}
+.navhint{font-size:11.5px;color:var(--muted);letter-spacing:.1em}
+
+.rhero{text-align:center;padding:2px 0 0}
+.rhero .em{font-size:38px;line-height:1.1;display:block;margin-bottom:4px}
+.rhero .nm{font-size:25px;font-weight:700;color:var(--brown);letter-spacing:.07em;line-height:1.3}
+.rhero .pair{font-size:11px;letter-spacing:.16em;color:var(--muted);margin-top:5px}
+.rhero .one{font-size:14.5px;color:var(--gold);margin-top:9px}
+.radar{display:flex;justify-content:center;margin:-6px 0 -10px}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.brow{display:grid;grid-template-columns:44px 1fr 24px;gap:9px;align-items:center;font-size:12px}
+.brow .nm{color:var(--brown)}
+.brow .tr{height:5px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.brow .fl{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#C39A72,#8A5B3B);border-radius:4px;transition:width .8s ease}
+.brow .vl{text-align:right;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:9px;margin-top:16px}
+.actions .btn{margin-top:0;font-size:13.5px;padding:11px 4px}
+
+h2.sec{font-size:11.5px;letter-spacing:.24em;color:var(--accent);margin:30px 0 10px;display:flex;align-items:center;gap:9px}
+h2.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.quote{text-align:center;font-size:18px;line-height:1.8;color:var(--brown);padding:18px 8px;margin:8px 0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cm{margin:0 0 22px}
+.cm h3{margin:0 0 8px;font-size:15px;color:var(--brown);letter-spacing:.04em;font-weight:700}
+.cm p{margin:0 0 10px;font-size:14.6px;line-height:1.9;color:#3B342C}
+.cm .ev{font-size:11px;color:#B3A18D;line-height:1.7;margin-top:6px;letter-spacing:.02em}
+.advice{background:#F0E9DC;border-left:3px solid var(--gold);padding:14px 16px;margin:12px 0;font-size:14.2px;line-height:1.85}
+.fold{border:1px solid var(--line);border-radius:3px;background:var(--paper2);margin-top:8px}
+.fold>summary{cursor:pointer;padding:12px 14px;font-size:13px;color:var(--brown);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:after{content:"＋";color:var(--accent);font-size:13px}
+.fold[open]>summary:after{content:"－"}
+.fold[open]>summary{border-bottom:1px solid var(--line)}
+.rows{padding:4px 14px 10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;
+  padding:7px 0;border-bottom:1px dashed #E7DACA;font-size:13.5px}
+.row:last-child{border-bottom:none}
+.row .v{font-size:12px;color:var(--brown)}
+.row .v.weak{color:#A98A74}
+.row .v.str{color:#6E7F55}
+.grp{font-size:10px;letter-spacing:.2em;color:var(--muted);padding:10px 0 2px}
+.legend{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0 0 8px}
+.narr p{font-size:15px;line-height:2.05;margin:0 0 22px;color:#3B342C;letter-spacing:.01em}
+.narr p b{color:#5A3C28;font-weight:700;font-size:15.6px;letter-spacing:.02em}
+.narr p.narr-end b{font-size:15px}
+.narr p:last-child{margin-bottom:0}
+.narr-end{font-size:14.5px;color:#6B4A33;border-left:3px solid #B08A52;padding-left:14px}
+.foot{text-align:center;font-size:10.5px;color:var(--muted);letter-spacing:.08em;margin-top:30px;line-height:1.9}
+.disc{font-size:11.5px;color:#9C8C7B;line-height:1.75;text-align:center;margin:14px 0 0;letter-spacing:.02em}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);
+  background:rgba(43,38,32,.92);color:#FBF6EE;font-size:13px;letter-spacing:.06em;
+  padding:10px 18px;border-radius:3px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(30,24,18,.82);display:none;z-index:50;align-items:center;justify-content:center;padding:16px}
+.mask.on{display:flex}
+.mask .inner{max-width:100%;max-height:100%;overflow:auto;text-align:center}
+.mask img{max-width:100%;width:100%;border-radius:4px;display:block;background:#F4EDE2;min-height:120px}
+.mask p{color:#EFE6DA;font-size:12.5px;margin:10px 0 0;letter-spacing:.06em}
+.mask .close{margin-top:12px;color:#EFE6DA;border-color:rgba(239,230,218,.4);background:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="screen on" id="s-intro">
+    <div class="kicker">第 二 版 · 试 测</div>
+    <h1>你的心眼子<br>都长在哪儿了？</h1>
+    <p class="sub">30 道情境题，约 6 分钟。答完给你一份一千多字的报告。</p>
+    <div class="card">
+      <h3>怎么答</h3>
+      <p>选你「实际会做」的那个，不是「应该做」的那个。</p>
+      <p>中间有八道题是成对的，条件只变一点点——别为了前后一致去统一答案。</p>
+    </div>
+    <div class="card">
+      <h3>答完会看到什么</h3>
+      <p>一只动物、一张分布图，以及「你在什么条件下会变」。</p>
+      <p>最后还有三道选做的判断题。</p>
+    </div>
+    <button class="btn" onclick="startMain()">开 始</button>
+    <p class="disc">仅供娱乐与自我了解。不是心理测评，不构成诊断或专业建议。</p>
+    <p style="text-align:center;margin:14px 0 0"><a onclick="showPresets()" style="font-size:11px;color:#C4B5A3;letter-spacing:.1em;cursor:pointer">预览不同人格 →</a></p>
+  </section>
+
+  <section class="screen" id="s-quiz">
+    <div class="bar">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="meta"><span id="step">1 / 30</span></div>
+    </div>
+    <div id="qbox"></div>
+    <div class="nav">
+      <button class="arrow" id="prev" onclick="goBack()">←</button>
+      <span class="navhint" id="hint">选一个</span>
+      <button class="arrow off" id="next" onclick="goNext()">→</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-cap">
+    <div class="bar">
+      <div class="track"><div class="fill" id="cfill"></div></div>
+      <div class="meta"><span id="cstep">1 / 3</span></div>
+    </div>
+    <p class="sub" style="text-align:left;margin:0 0 6px;font-size:13px;letter-spacing:.1em;color:var(--accent)">还有几个场景 · 选做</p>
+    <div id="capbox"></div>
+    <div class="nav">
+      <button class="arrow" onclick="skipCap()">跳过</button>
+      <span class="navhint" id="chint"></span>
+      <button class="arrow off" id="cnext" onclick="capNext()">→</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-result"><div id="rbox"></div></section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="mask" id="presetMask" onclick="closePreset()">
+  <div class="inner" onclick="event.stopPropagation()">
+    <p style="color:#EFE6DA;font-size:13px;letter-spacing:.14em;margin:0 0 14px">选一个，直接看报告</p>
+    <div id="presetList"></div>
+    <button class="btn ghost close" onclick="closePreset()">取消</button>
+  </div>
+</div>
+
+<div class="mask" id="mask" onclick="closeMask()">
+  <div class="inner" onclick="event.stopPropagation()">
+    <img id="shareimg" alt="分享图">
+    <p>长按图片保存，或点下面的按钮下载</p>
+    <button class="btn ghost close" onclick="downloadImg()">下载这张图</button>
+  </div>
+</div>
+
+<script>
+/* ================== 机制表 ================== */
+const AXES=["看人","自保","布局","表演","算账","底线"];
+const MECH={
+ "意图溯源":{axis:"看人",kind:"cap"},
+ "多疑溢出":{axis:"看人",kind:"neg"},
+ "主动试探":{axis:"看人",kind:"will"},
+ "信息闸门":{axis:"自保",kind:"cap"},
+ "退路本能":{axis:"自保",kind:"hab"},
+ "藏底":{axis:"自保",kind:"will"},
+ "开局方式":{axis:"布局",kind:"will"},
+ "借力":{axis:"布局",kind:"cap"},
+ "长线耐心":{axis:"布局",kind:"will"},
+ "表达切换":{axis:"表演",kind:"cap"},
+ "示弱定价":{axis:"表演",kind:"will"},
+ "伪装残留":{axis:"表演",kind:"neg"},
+ "利益嗅觉":{axis:"算账",kind:"cap"},
+ "赔率响应":{axis:"算账",kind:"will"},
+ "沉没成本挣脱":{axis:"算账",kind:"will"},
+ "越界心安":{axis:"底线",kind:"neg"},
+ "策略保留":{axis:"底线",kind:"will"},
+ "规则边界":{axis:"底线",kind:"will"}
+};
+const KINDNAME={cap:"能不能",will:"想不想",hab:"会不会",neg:"会不会"};
+const SC=[20,45,72,92];
+
+/* ================== 18 道基础题 ================== */
+const BASE=[
+ {id:"Q01",m:"意图溯源",s:"一个平时跟你联系不多的朋友，突然发消息问你最近工作忙不忙。你们上次见面时，你提过自己正在做一个新项目。",
+  q:"看到消息时，你的第一个念头最接近以下哪一个？",
+  o:["最近确实有点忙，想想怎么回复他。","怎么突然想起来找我聊天了？","他是不是有什么事想找我帮忙？","他是想了解我的项目，还是想先确认我有没有空接他的事？"]},
+ {id:"Q02",m:"多疑溢出",s:"你刷到两个关系不错的朋友一起吃饭的照片，他们没有叫你。除此之外，最近你们的相处没有任何异常。",
+  q:"关掉手机后，你会怎么理解这件事？",
+  o:["他俩约个饭挺正常的，没什么好想的。","有点意外，不过可能只是临时约上的。","会怀疑他们是不是有意没叫我，但也不确定。","会重新琢磨最近和他们的相处，想找出自己被排除在外的原因。"]},
+ {id:"Q03",m:"主动试探",s:"一个朋友告诉你，原本说好留给你的活动名额已经没有了。你隐约觉得他还有别的原因没说，但这件事已经无法改变，追问也不会让你重新获得名额。",
+  q:"你会花多少心思弄清楚真相？",
+  o:["不会再问，反正已经去不了了。","顺口问一句怎么回事，他不说就算了。","会另外找个机会，认真问清楚原因。","即使他不愿意细说，我也会从其他知情人那里了解情况。"]},
+ {id:"Q04",m:"信息闸门",s:"你刚得知公司下个月可能调整部门，但消息还没有公开。午休时，其他部门一个关系不错的同事抱怨最近工作太多，问你们部门是不是也一样。",
+  q:"你会透露多少信息？",
+  o:["会聊到最近听说的部门调整，反正只是私下聊天。","会提到可能有变动，但不说具体是什么。","只说最近工作上的实际情况，不提还没公开的变动。","连可能让他联想到部门调整的工作变化也不会提。"]},
+ {id:"Q05",m:"退路本能",s:"你经常和一群朋友出去旅行，每次基本都是由其中一个很靠谱的朋友负责行程和住宿。",
+  q:"出发之前，你通常会做哪些准备？",
+  o:["收拾好自己的行李，跟着大家走就行。","了解大致的行程和住宿安排。","除了了解行程，还会看看当地有没有其他交通、住宿选择。","会提前掌握独自返回所需的交通路线，并确保自己有足够的应急资金。"]},
+ {id:"Q06",m:"藏底",s:"你最近遇到了一些经济上的困难，不过自己有能力解决，也不需要向别人求助。一个相识多年的朋友和你单独聊天，问起你的近况。",
+  q:"你愿意让他知道多少？",
+  o:["会把真实处境和具体困难都告诉他。","会告诉他最近经济压力比较大，但不讲具体情况。","只说最近过得有点累，不提经济问题。","会像平时一样聊天，不让他察觉我遇到了困难。"]},
+ {id:"Q07",m:"开局方式",s:"你和几个朋友分别擅长不同的东西。你发现，如果大家合作做一个小项目，既能发挥各自的特长，又可能获得一笔额外收入。没有人提过这件事。",
+  q:"你最可能把这个想法推进到哪一步？",
+  o:["觉得挺有意思，但也就是想想。","聊天时提一嘴，看看有没有人感兴趣。","主动约大家讨论，看看这件事有没有可行性。","先整理出初步方案和分工，再分别找人推动合作。"]},
+ {id:"Q08",m:"借力",s:"你想办一场小型活动，但租场地超出了预算。你认识一位摄影师，他经常和一家有闲置场地的咖啡馆合作，而这家咖啡馆最近正在尝试吸引新客人。",
+  q:"如果只能选择一种方式解决场地问题，你会优先尝试哪一种？",
+  o:["自己去找其他价格更便宜的场地。","请摄影师帮忙问问能不能拿到优惠价格。","请摄影师介绍认识店主，由我提出用活动宣传换取场地优惠。","把活动、摄影师的作品展示和咖啡馆引流结合起来，提出一个三方都能受益的合作方案。"]},
+ {id:"Q09",m:"长线耐心",s:"你发现了一项自己感兴趣的新技能，持续学习半年后，有较大可能给你带来额外收入。但在这半年里基本看不到任何回报。",
+  q:"在不影响正常生活的情况下，你愿意给它留出多少时间？",
+  o:["暂时不投入，等真正有机会用到再学。","偶尔有空的时候了解一下，不做固定安排。","每周留出固定时间学习，即使暂时用不上。","会优先保证这部分投入，必要时减少一些短期娱乐或其他非必要安排。"]},
+ {id:"Q10",m:"表达切换",s:"一场你负责的聚会因为场地原因需要延期。出问题的不是任何参与者。你需要分别通知一个已经请好假的人、一个期待很久的人，以及一个负责帮忙组织的人。",
+  q:"你通常会怎么发消息？",
+  o:["编辑一条完整的延期通知，分别发给他们。","通知内容一样，但会根据关系调整语气。","会分别强调对他们来说最重要的信息，比如时间、期待落空或后续安排。","会根据每个人最可能产生的反应，分别组织消息的开头、重点和措辞。"]},
+ {id:"Q11",m:"示弱定价",s:"一个掌握着你需要的合作资源的人，很喜欢向别人传授经验。实际上，他讲的东西你早就懂了，甚至比他更专业。没有其他人在场，而你让他讲得越尽兴，他就越愿意促成这次合作。",
+  q:"你愿意把姿态放低到什么程度？",
+  o:["正常交流，让他知道我也懂这些。","礼貌听完，不主动展示自己更懂。","会表现得像是第一次听说，让他有发挥的空间。","会主动请教一些自己明明知道答案的问题，让他享受指导我的感觉。"]},
+ {id:"Q12",m:"伪装残留",s:"你参加了一场不得不去的聚会，对一个自己并不喜欢的人表现得很热情。整个过程很顺利，对方也没有察觉，你以后基本不会再见到他。",
+  q:"回家以后，这件事还会占据你多少注意力？",
+  o:["离开聚会就翻篇了，不会再想。","偶尔想起来会有点别扭，但很快就忘了。","当晚会反复想起自己的某些表情或言行。","过了几天想起来，仍然会因为自己当时的表现感到不舒服。"]},
+ {id:"Q13",m:"利益嗅觉",s:"一个朋友邀请你长期合作。他负责找客户，你负责制作产品。每笔订单的利润五五分成。合作几个月后，他提出统一由他负责与客户沟通、报价、收款和售后，你只需要专心制作产品，分成比例保持不变。",
+  q:"你最先关注的是哪一点？",
+  o:["我的工作变简单了，可以专心做自己擅长的事。","他承担了更多工作，五五分成对我来说挺划算的。","我需要确认以后还能不能知道每一笔订单的真实成交价格。","随着合作持续，客户会越来越依赖他，而不是我。即使现在的分成不变，以后重新谈判时双方的筹码也会发生变化。"]},
+ {id:"Q14",m:"赔率响应",s:"有一件事你完全能做好，但不喜欢做。现在有人来请你做。",
+  q:"什么情况下你会答应？",
+  o:["不喜欢做就是不喜欢做，额外的回报很难改变我的决定。","如果刚好有空，做起来也不太麻烦，我可以答应。","如果能获得足够有吸引力的回报，即使不喜欢，我也愿意做。","我会主动衡量金钱、人情、未来机会等各种回报，只要综合收益值得，就愿意承担自己不喜欢的部分。"]},
+ {id:"Q15",m:"沉没成本挣脱",s:"你花了三个周末制作一件原本打算出售的作品。现在已经完成了80%，但市场发生变化，即使做完也很难卖出去。完成它还需要一个周末，你对作品本身没有特别的感情。",
+  q:"你会怎么处理？",
+  o:["都做到80%了，怎么也得把它做完。","简化剩余部分，尽量给之前的投入一个完整的结果。","暂停制作，保留现有成果和材料，等待机会重启。","正式结束项目，清理不再需要的材料，把占用的资源腾出来做其他事情。"]},
+ {id:"Q16",m:"越界心安",s:"一次集体活动结束后，组织者发放小礼品，每个人限领一份。你知道这个规定，但因为工作人员不记得你已经领过，你又拿了一份。礼品价值不高，数量也足够，没有人因此少领。",
+  q:"回家看到多出来的那份礼品，你最接近哪种感受？",
+  o:["会一直惦记这件事，有机会的话想把它还回去。","有一点心虚，觉得下次还是不要这样做了。","知道不太合规，但这点小事不会影响心情。","会觉得运气不错，多拿了一份挺开心的。"]},
+ {id:"Q17",m:"策略保留",s:"你和一个人在公开场合争论一件事。你知道他曾经做过一件很丢脸的事，只要说出来，就能让他失去其他人的支持。那件事确实发生过，但与今天的争论无关。",
+  q:"什么情况下你会把它说出来？",
+  o:["如果能帮我赢得这场争论，我就会用。","只有正常争论已经无法让我获胜时，我才会用。","只有对方先用类似方式攻击我，我才会用。","无论这场争论的结果如何，我都不会拿这件事攻击他。"]},
+ {id:"Q18",m:"规则边界",s:"一家你经常消费的店推出新客优惠。活动显然是为了吸引第一次消费的人，但系统允许使用不同手机号重复注册领取优惠，活动条款也没有明确禁止。",
+  q:"发现这件事后，你最可能怎么做？",
+  o:["我已经不是新顾客了，不会使用这个方法。","如果刚好有其他手机号，可能会顺手领一次优惠。","以后去这家店消费时，会主动使用手头其他手机号领取优惠。","还会主动研究其他商家有没有类似的规则，把这种方法运用到更多消费场景中。"]}
+];
+
+/* ================== 4 组配对（8 道） ================== */
+const PAIR=[
+ {id:"P1a",pair:"示弱",m:"示弱定价",score:true,hi:false,
+  s:"一个掌握着你需要的合作资源的人，很喜欢向别人传授经验，而他讲的东西你早就懂了。没有其他人在场，你让他讲得越尽兴，他就越愿意促成合作。\n\n这次合作的收益，大约相当于你平时半天的收入。",
+  q:"你愿意主动示弱到什么程度？",
+  o:["正常交流，让他知道我也懂这些。","礼貌听完，不主动展示自己更懂。","会表现得像是第一次听说，让他有发挥的空间。","会主动请教一些自己明明知道答案的问题，让他享受指导我的感觉。"]},
+ {id:"P1b",pair:"示弱",m:"示弱定价",score:true,hi:true,
+  s:"一个掌握着你需要的合作资源的人，很喜欢向别人传授经验，而他讲的东西你早就懂了。没有其他人在场，你让他讲得越尽兴，他就越愿意促成合作。\n\n这一次，合作的收益大约相当于你平时一个月的收入。",
+  q:"你愿意主动示弱到什么程度？",
+  o:["正常交流，让他知道我也懂这些。","礼貌听完，不主动展示自己更懂。","会表现得像是第一次听说，让他有发挥的空间。","会主动请教一些自己明明知道答案的问题，让他享受指导我的感觉。"]},
+ {id:"P2a",pair:"权益",m:"",score:false,hi:false,
+  s:"你和一个同事共同完成了一项工作。在汇报时，他有意淡化了你的贡献，让其他人以为大部分工作都是他完成的。\n\n你手里有足够的证据证明实际分工，但这次汇报结果不会影响你的收入、职位或未来机会。",
+  q:"你最可能怎么处理？",
+  o:["知道是怎么回事就行，不再处理。","私下提醒他，我知道他做了什么。","找合适的机会向相关人员说明真实分工。","主动拿出证据，要求公开纠正这次汇报中的错误印象。"]},
+ {id:"P2b",pair:"权益",m:"",score:false,hi:true,
+  s:"你和一个同事共同完成了一项工作。在汇报时，他有意淡化了你的贡献，让其他人以为大部分工作都是他完成的。\n\n你手里有足够的证据证明实际分工。这一次，汇报结果将直接影响你的奖金和下一次重要工作机会。",
+  q:"你最可能怎么处理？",
+  o:["知道是怎么回事就行，不再处理。","私下提醒他，我知道他做了什么。","找合适的机会向相关人员说明真实分工。","主动拿出证据，要求公开纠正这次汇报中的错误印象。"]},
+ {id:"P3a",pair:"规则",m:"规则边界",score:true,hi:false,
+  s:"某家店推出仅限新顾客领取的优惠。你发现老顾客使用另一个手机号注册，也能顺利领取。活动没有明确禁止这种做法，使用优惠不会占用其他顾客的名额。\n\n这次优惠能够为你节省相当于平时半小时收入的钱。",
+  q:"你最可能怎么做？",
+  o:["不使用，因为自己并不是真正的新顾客。","如果另一个账号已经注册好了，就顺手用一下。","会使用手头其他手机号注册新账号领取优惠。","即使需要额外借用一个手机号，也愿意花点时间获得优惠。"]},
+ {id:"P3b",pair:"规则",m:"规则边界",score:true,hi:true,
+  s:"某家店推出仅限新顾客领取的优惠。你发现老顾客使用另一个手机号注册，也能顺利领取。活动没有明确禁止这种做法，使用优惠不会占用其他顾客的名额。\n\n这一次，优惠能够为你节省相当于平时三天收入的钱。",
+  q:"你最可能怎么做？",
+  o:["不使用，因为自己并不是真正的新顾客。","如果另一个账号已经注册好了，就顺手用一下。","会使用手头其他手机号注册新账号领取优惠。","即使需要额外借用一个手机号，也愿意花点时间获得优惠。"]},
+ {id:"P4a",pair:"争胜",m:"",score:false,hi:false,
+  s:"几个朋友在讨论一件事，你和其中一个人的观点不同。你发现他的论述存在明显漏洞，但继续争论下去也没有任何实际收益。",
+  q:"你最可能怎么做？",
+  o:["不再争论，各自保留观点。","简单指出漏洞，对方不认同就算了。","继续解释，直到对方理解我的观点。","会调整论证方式，寻找对方无法反驳的切入点，争取让他认可我的观点。"]},
+ {id:"P4b",pair:"争胜",m:"",score:false,hi:true,
+  s:"几个朋友在讨论一件事，你和其中一个人的观点不同。你发现他的论述存在明显漏洞。\n\n这一次，大家最终接受哪种观点，将决定你能否获得一个自己很想要的机会。",
+  q:"你最可能怎么做？",
+  o:["不再争论，各自保留观点。","简单指出漏洞，对方不认同就算了。","继续解释，直到对方理解我的观点。","会调整论证方式，寻找对方无法反驳的切入点，争取让他认可我的观点。"]}
+];
+
+/* ================== 4 道追问 ================== */
+const FOLLOW=[
+ {id:"F1",m:"伪装残留",s:"为了顺利完成一项工作，你连续几天表现得比平时更加热情、耐心和随和。工作最终顺利结束，其他人也对你很满意。\n\n几天后，你已经休息充分，恢复了平时的生活状态。此时再想起自己工作时刻意表现出来的样子，你会有什么感受？",
+  q:"",
+  o:["没什么特别的感觉，那只是工作的一部分。","想起来会有一点别扭，但很快就翻篇了。","偶尔仍会因为当时的某些言行感到不舒服。","即使事情已经过去，仍然很介意自己曾经表现成那个样子。"]},
+ {id:"F2",m:"失误处理",s:"你在处理一项合作事务时，因为自己的疏忽犯了一个小错误，给对方造成了一点麻烦。\n\n你有机会在对方发现之前补救。补救之后不会产生任何实际损失，对方也不会知道你曾经出错。",
+  q:"你最可能怎么做？",
+  o:["补救后主动告诉对方发生过什么。","补救后不主动提起，如果对方问就如实回答。","补救时尽量不留下容易引起误会的痕迹。","除了补救，还会提前准备好对方发现异常时的解释。"]},
+ {id:"F3",m:"失误处理",s:"同样的处境。但这次的补充条件是：如果对方知道这件事，可能会降低对你专业能力的评价。",
+  q:"你最可能怎么做？",
+  o:["补救后主动告诉对方发生过什么。","补救后不主动提起，如果对方问就如实回答。","补救时尽量不留下容易引起误会的痕迹。","除了补救，还会提前准备好对方发现异常时的解释。"]},
+ {id:"F4",m:"表达切换",s:"三个人分别邀请你参加一项你不感兴趣的活动：一个很熟悉你的朋友、一个容易多想的朋友、一个刚认识不久的人。",
+  q:"你确定自己不会参加。在不影响关系的前提下，你通常会怎么拒绝他们？",
+  o:["用自己平时习惯的方式拒绝三个人。","拒绝的理由基本相同，但会根据关系亲疏调整语气。","根据每个人的性格，选择不同的拒绝理由。","根据每个人可能继续追问或劝说的方向，选择能让对方自然结束邀请的理由。"]}
+];
+
+/* ================== 3 道校准题（有正确答案） ================== */
+const CAP=[
+ {id:"C1",ans:1,
+  s:"小周把自己的相机借给了同学。同学在群里说：「以后大家需要相机就找小周。」\n\n小周要求他删掉这句话。同学改成「这次多亏小周借了相机」，小周就没意见了。",
+  q:"小周最在意的可能是什么？",
+  o:["别人在群里提到自己的私人用品。",
+     "一次帮忙被变成了长期义务。",
+     "同学借机讨好大家，利用自己做人情。",
+     "别人没有准确描述这次借用的情况。"]},
+ {id:"C2",ans:3,
+  s:"学校举办跳蚤市场，以前大家抽签选摊位。\n\n今年改成了集章，章越多就越早选摊位。每帮搬一次物资，就能得到一枚章。不过，只有被班长叫到的人才能参加搬运。",
+  q:"新规则带来的关键变化是什么？",
+  o:["大家可以通过付出劳动获得更好的摊位。",
+     "班长能够利用规则给自己的朋友谋福利。",
+     "摊位选择权从随机分配变成了按贡献分配。",
+     "班长掌握了分配优先权的途径。"]},
+ {id:"C3",ans:1,
+  s:"小陈组织朋友聚餐。每次他在群里征求大家的意见，小许都说「随便」，最后却经常私下提出修改建议。\n\n有一次，小陈把两个备选方案单独发给小许，小许很快给出了明确的选择。后来在群里征求意见时，小许仍然说「随便」。",
+  q:"如果小陈希望小许今后更主动地参与决策，哪种做法最有效？",
+  o:["在群里明确告诉小许，他的意见很重要。",
+     "在公开讨论前，私下问小许的想法。",
+     "让小许单独负责决定下一次聚餐的地点。",
+     "每次在群里提供几个明确的备选方案。"]}
+];
+
+
+/* ================== 叙事文案库 ================== */
+const NARR={
+ arch:{
+  owl:"你是那种在饭桌上话最少、回去以后记得最多的人。别人讲一件事，你会同时听见他为什么讲、讲给谁听、以及哪一段他绕过去了。这些判断发生得很快，快到你自己都不觉得那是在分析。\n\n问题在于，你很少把这些用出去。你不是不会，多数时候是觉得不值得——为一件跟你没多大关系的事花力气，你宁可坐在旁边看。所以你给人的印象常常是温和、不争、好像什么都没在想。",
+  fox:"你不太会和人正面撞上。同一句话，你能找出三种说法，给三种人听，而且每一种都不算说谎。你让一步的时候，通常已经算好了从别处拿回什么。\n\n这让你的关系网看起来很顺，几乎没人跟你结仇。代价是，熟到最后，有些人会说不清你哪句是真心。你自己也知道这件事，但你还是更愿意把话说圆，而不是说透。",
+  spider:"你做事习惯往前铺。别人还在应付眼前，你已经在想这件事半年后会变成什么，以及那时候谁会站在什么位置。你会记得住一些看起来完全没用的人，因为你觉得以后可能用得上。\n\n你不着急兑现，也不怕等。这种耐心让你在长跑里占便宜，但也让你错过一些需要当场就要的机会——你不是没看见，是觉得再等等也行。",
+  crow:"你收集信息不是为了用，是为了不被动。别人聊天的时候你在听，别人表态的时候你在判断，但你很少是第一个开口的那个。你知道哪些话说了会传出去，所以那些话你从来不说。\n\n这让你的判断经常比别人准半步。代价是，出事的时候，知道得多的人总是第一个被怀疑。",
+  chameleon:"你身上有一种很省力的适应能力。到了什么场合，你大概知道该拿出哪一面，而且切换的时候不太费劲，也不太记得自己切换过。\n\n你能让一桌人舒服，也能在需要的时候让对方放松警惕。但久了会有个问题：你自己也说不清，哪一面才是本来那一面——或者这个问题对你根本不重要。",
+  rabbit:"你有话直说，说完才想该不该说。你不喜欢绕，也不太会绕——真让你绕，你比谁都别扭。别人跟你打交道省事，因为不用猜。\n\n这个特质在大多数关系里是加分项。只有在需要藏一手的时候，它会让你吃亏：你说出去的话，别人拿去用的时候不会跟你打招呼。",
+  cheetah:"你平时不太动。大部分事情你都在旁边看着，别人甚至会觉得你不上心。但只要出现一个真正值得的机会——窗口短、赔率好、你有把握——你会动得非常快，快到别人反应不过来。\n\n你不喜欢为不划算的事情出力，也不喜欢赢一个没什么意义的东西。这让你很少白费力气，也让你错过一些「不确定但也不亏」的事。",
+  hedgehog:"你先想到的永远是「别被占便宜」。这个念头出现得比判断还早，所以你常常在人还没做什么的时候就已经站好了位置。\n\n你的边界很清楚，而且你不太解释——你觉得解释本身就是在让步。这让很少人能从你这里占到便宜，也让一些本来没有恶意的人，在门口就停下了。"
+ },
+ high:{
+  看人:"你很难被一句话的表面意思骗过去。别人说「挺好的」，你收到的是他没说出口的那部分——为什么在这个时间点说、哪一句绕过去了、他在防什么。这不是刻意分析，更像一种自动运行，你甚至不太能选择不听。\n\n好处是你很少在信息上吃亏。代价是，你偶尔会把一句本来没有意思的话，读成一句有分量的话。",
+  自保:"你身上有一层东西，要熟到某个程度才会松开。别人问你私事，你会答，但答的都是可以公开的那部分。别人探你的底，你能笑着把话绕开，而且绕得不让对方难堪。\n\n这不是算计，是一种默认设置：你知道哪些话说出去就收不回来，所以那些话你从来不说。",
+  布局:"你现在做的事，有一半是为了半年后。你会提前认识那些暂时用不上的人，会在一件事还没有影的时候先把关系搭好。别人看你像是运气好，其实你只是比他们早动了很久。\n\n你不着急要结果。这种耐心在长跑里很占便宜，代价是你会错过一些需要当场抓住的东西。",
+  表演:"同一个意思，你能说出三个版本，给三个不同的人听。你不太觉得这是虚伪，更像一种必要的适配——你知道对着谁说哪句话，对方才听得进去。\n\n你能让场面顺，也能在需要的时候把自己收起来。这让很多人觉得你「挺好说话」，但很少有人真的知道你在想什么。",
+  算账:"你心里有一本账，而且记得很细。谁在哪件事上帮过你、哪一单其实不太划算、这个人以后还有没有用——你都记着，只是不说。\n\n你不是爱钱。你只是受不了明明可以算清楚、却糊里糊涂吃亏的那种感觉。",
+  底线:"你能想出一百种更省力的做法，然后一种都不用。更奇怪的是：对方还没觉得自己吃亏，你已经替他想过了。\n\n这不太像道德感，更像一种生理反应——事后那点别扭，你受不了。所以你宁可少赚，也不愿在心里反复回放。"
+ },
+ low:{
+  看人:"你基本按字面接话。别人绕三个弯说话，你会直接问他要什么——大部分时候这样更快，也省得自己内耗。\n\n你错过的通常是那些本来也不打算说明白的人。这些人有时候确实在藏东西，但更多时候，他们只是习惯那样说话。你不太区分这两种情况，也不太在意去区分。",
+  自保:"你把底交出去的速度，比你想象中快。别人问什么你答什么，不太会先筛一遍再说。\n\n这不是傻。是你觉得藏着累，而且大多数时候，你遇到的人也确实不值得你防。这个判断在你身上大多数场合是对的——只是偶尔会碰上不对的那一次。",
+  布局:"你不提前埋线。你觉得该来的自己会来——大部分时候你是对的，只是会慢半拍。\n\n你的力气都花在已经到手的事情上：把它做好、做扎实。至于主动去搭一个还不存在的局，你会觉得那有点用力过猛。于是那些「提前认识某个人」的机会，就从你旁边走过去了。",
+  表演:"你有话直说，说完才想该不该说。让你装，比让你累更难受。\n\n这个特质让你身边的人很清楚你在想什么，省了很多猜的功夫。也让你在某些需要「留一手」的场合吃亏——你说出去的话，别人拿去用的时候不会跟你打招呼。",
+  算账:"你不太算这些。钱多钱少、值不值，很多时候不影响你做不做。\n\n你更在意想不想。这让你活得比大多数人轻，也让你在一些本该争一争的场合，很自然地就让了。你不后悔，只是事后会想一下。",
+  底线:"你的开关跟着条件走。条件合适，你会做一些平时不做的事——而且事后也不太难受。\n\n这不是坏。是你不给这些事附加太多重量。你对「占了一点便宜」这件事的反应，比对「少赚了一点」的反应还小。"
+ },
+ pair:{
+  示弱:{up:"有意思的是，你的姿态是跟着价钱走的。收益不大的时候，你不太愿意把自己放低；但这笔合作真值得，你会毫不犹豫地弯腰——不是委屈，是这笔账划算。",
+        flatHi:"不管收益多少，你都愿意放低姿态。让对方舒服对你来说是顺手的事，跟你值不值钱没有关系。",
+        flatLo:"不管收益多少，你都不太愿意装。你的姿态是稳定的，不跟着价钱浮动。",
+        down:"钱一多，你反而更不愿意示弱了。可能是事情变正式之后，你不想在这个位置上留下「好说话」的印象。"},
+  规则:{up:"规则里留了空子的时候，你会看这个空子值多少钱。钱少的时候你懒得费劲，钱一多，你会认真研究怎么用。",
+        flatHi:"只要是规则允许的，你不太纠结自己「该不该」用。规则怎么写，你就怎么办。",
+        flatLo:"就算规则允许，你也不太会用。你在意的是自己是不是「那种人」，而不是规则有没有堵上。",
+        down:"金额变大之后，你反而更谨慎了。可能是你算过：事情变大，代价也会跟着变大。"},
+  权益:{up:"被占了便宜，你会先看这件事到底影响了什么。不影响实际利益的时候你懒得动；一旦牵扯到钱或者机会，你会认真去争。",
+        flatHi:"不管影响大不大，你都会把事情说清楚。被默认吃亏这件事本身，你就不能接受。",
+        flatLo:"不管影响大不大，你都不太会去争。你觉得争的过程比损失本身更消耗。",
+        down:"事情变大的时候，你反而更想息事宁人。你算过：闹大的代价，比输掉这一次更高。"},
+  争胜:{up:"没好处的时候你懒得争；一旦这件事关系到你真正想要的东西，你会把话说到对方无法反驳。",
+        flatHi:"哪怕没有实际好处，你也会把一个错的说法掰过来。你受不了「明明错了、却没人纠正」。",
+        flatLo:"有没有好处，你都不太争。你的力气不花在这上面。",
+        down:"事情变重要的时候，你反而不争了。可能是你担心争的姿态本身会影响别的什么。"}
+ }
+};
+
+/* ================== 动物 ================== */
+const ARCH={
+ owl:{n:"猫头鹰",s:"清醒旁观者",e:"🦉",one:"看得懂棋局，却不热衷于执棋。",line:"我不是不会，我是不想。",
+  cond:[["意图溯源",1],["开局方式",-1],["示弱定价",-1]],
+  manual:["别人来打听消息，你会反问，而不是回答。","你听的不只是话，你还听他绕过去了什么。","你不接话的时候，通常不是没听懂。"]},
+ fox:{n:"狐狸",s:"灵活博弈者",e:"🦊",one:"换个说法，同一个意思。",line:"我不是会说话，我是知道哪句话有用。",
+  cond:[["表达切换",1],["借力",1],["示弱定价",1]],
+  manual:["同一件事，你能给三个人三种说法。","你不硬碰，你换角度。","你每一次让步，都是换了东西回来的。"]},
+ spider:{n:"蜘蛛",s:"长线布局者",e:"🕷️",one:"在机会来之前，网已经织好了。",line:"我不着急，时间站在我这边。",
+  cond:[["长线耐心",1],["开局方式",1],["借力",1]],
+  manual:["你现在做的事，有一半是为了半年后。","你记得住每个人的用处，包括暂时用不上的。","你不着急兑现，你有的是时间。"]},
+ crow:{n:"乌鸦",s:"信息收藏家",e:"🐦‍⬛",one:"我知道，但我不说。",line:"我什么都没说，但我什么都知道。",
+  cond:[["信息闸门",1],["藏底",1],["意图溯源",1]],
+  manual:["你收集信息不是为了用，是为了不被动。","你分得清哪些话不能转述。","你很少是第一个开口的。"]},
+ chameleon:{n:"变色龙",s:"情境适应者",e:"🦎",one:"你看到的我，是我挑给你看的。",line:"我不是没有自己，我是知道什么时候不该有。",
+  cond:[["表达切换",1],["示弱定价",1],["伪装残留",-1]],
+  manual:["你会先判断这个场合需要什么样的人。","你切换得不费力，也不太记得自己切换过。","你能让对方舒服，也能让对方松劲。"]},
+ rabbit:{n:"兔子",s:"坦率行动者",e:"🐰",one:"有话直说，说了就做。",line:"有什么说什么，省时间。",
+  cond:[["藏底",-1],["表达切换",-1],["策略保留",-1]],
+  manual:["你有话直说，说完才想该不该说。","让你装，比让你累更难受。","你不喜欢猜，也不喜欢被猜。"]},
+ cheetah:{n:"猎豹",s:"精准机会主义者",e:"🐆",one:"平时不动，值得的时候一次到位。",line:"我不是慢，我是在等一个值得的速度。",
+  cond:[["赔率响应",1],["开局方式",1],["长线耐心",-1]],
+  manual:["你的力气是省着用的。","你只在赔率对你有利的时候出手。","你出手的时候，别人往往还没反应过来。"]},
+ hedgehog:{n:"刺猬",s:"防御型选手",e:"🦔",one:"不主动算计，也不轻易吃亏。",line:"我不占你便宜，你也别占我的。",
+  cond:[["退路本能",1],["信息闸门",1],["规则边界",-1]],
+  manual:["你先想的是「别被占便宜」。","你的边界很清楚，而且不太解释。","你宁可少赚，也不愿事后难受。"]}
+};
+const ORDER=["owl","fox","spider","crow","chameleon","rabbit","cheetah","hedgehog"];
+/* 每只动物的核心轴：讲这段时不再重复同一根轴 */
+const CORE={owl:"看人",fox:"表演",spider:"布局",crow:"自保",chameleon:"表演",rabbit:"表演",cheetah:"算账",hedgehog:"自保"};
+
+
+const MIS={
+ owl:"别人以为你没心眼，其实你只是没开机。",
+ fox:"别人以为你什么都好说，其实你每句都在算。",
+ spider:"别人以为你佛系，其实你在等。",
+ crow:"别人以为你孤僻，其实你一直在听。",
+ chameleon:"别人以为你没有立场，其实你只是不在这里表态。",
+ rabbit:"别人以为你简单，其实你只是懒得绕。",
+ cheetah:"别人以为你不上心，其实你在挑。",
+ hedgehog:"别人以为你难相处，其实你只是先立规矩。"
+};
+function adviceOf(k){
+ if(k==="owl") return "下次遇到「有点想要、但不太值得开口」的机会，试着只做一件不体面但有效的事：开口。你缺的从来不是判断，是那句「我想试试」。";
+ if(k==="hedgehog") return "找一个你其实信得过的人，主动交一件小事给他知道。你的边界很值钱，但它不该对所有人一样高。";
+ if(k==="rabbit") return "下次有话想说的时候，先停三秒，想想这句话会被谁拿去用。你的直率是优点，但它没有防盗门。";
+ if(k==="fox") return "找一件你其实很在意的事，用最笨的说法讲一次。你太会挑说法，有时候别人不知道你哪句是真的。";
+ if(k==="spider") return "挑一件你已经布了很久的局，这一周就去收一次。你擅长等，但有些机会是会过期的。";
+ if(k==="crow") return "挑一个安全的人，主动说一件你其实知道但没说的事。你习惯不出声，偶尔出声一次，别人会更信你。";
+ if(k==="chameleon") return "找一天，不做任何调整，就按自己的原样说话。你会发现大多数人根本不需要你演。";
+ return "给自己定一个「不可退」的期限。你太擅长保留退路，以至于有些事从没真正开始过。";
+}
+
+/* ================== 状态 ================== */
+let flow=[], fi=0, ans={}, capAns={}, capIdx=0, RESULT=null, shareURL=null;
+
+function buildFlow(){
+  // 基础 18 打散（固定顺序，避免同轴连续）
+  const baseOrder=[0,6,12,3,9,15,1,7,13,4,10,16,2,8,14,5,11,17];
+  const f=[];
+  baseOrder.forEach(i=>f.push({t:"base",o:BASE[i]}));
+  // 配对：两组成员交错，避免相邻
+  const lows=[0,2,4,6], highs=[1,3,5,7];
+  for(let k=0;k<4;k++){ f.push({t:"pair",o:PAIR[lows[k]]}); }
+  for(let k=0;k<4;k++){ f.push({t:"pair",o:PAIR[highs[k]]}); }
+  // 追问
+  FOLLOW.forEach(x=>f.push({t:"follow",o:x}));
+  return f;
+}
+
+/* ================== 计分 ================== */
+function mechScores(){
+  const bag={};
+  function add(m,v){ if(!m) return; (bag[m]=bag[m]||[]).push(v); }
+  BASE.forEach(q=>{ const i=ans[q.id]; if(i===undefined) return; add(q.m, SC[i]); });
+  PAIR.forEach(q=>{ if(!q.score) return; const i=ans[q.id]; if(i===undefined) return; add(q.m, SC[i]); });
+  FOLLOW.forEach(q=>{ const i=ans[q.id]; if(i===undefined) return; add(q.m, SC[i]); });
+  const m={};
+  Object.keys(MECH).forEach(k=>{
+    m[k]= bag[k] ? Math.round(bag[k].reduce((a,b)=>a+b,0)/bag[k].length) : 50;
+  });
+  return {m,bag};
+}
+function axisScores(m){
+  const a={};
+  AXES.forEach(x=>{
+    const list=Object.keys(MECH).filter(k=>MECH[k].axis===x);
+    const vals=list.map(k=> MECH[k].kind==="neg" ? (100-m[k]) : m[k]);
+    a[x]=Math.round(vals.reduce((p,c)=>p+c,0)/vals.length);
+  });
+  return a;
+}
+function matchArch(m){
+  return ORDER.map(key=>{
+    const A=ARCH[key];
+    let sc=0;
+    A.cond.forEach(c=>{ const v=m[c[0]]; sc += c[1]>0 ? v : (100-v); });
+    return {key,sc:sc/A.cond.length};
+  }).sort((x,y)=>y.sc-x.sc);
+}
+
+/* ================== CM 判定 ================== */
+function pairDelta(a,b){
+  const x=ans[a], y=ans[b];
+  if(x===undefined||y===undefined) return null;
+  return y-x; // 高档位 - 低档位
+}
+function judge(){
+  const {m,bag}=mechScores();
+  const ax=axisScores(m);
+  const rank=matchArch(m);
+  const out={m,ax,main:rank[0].key,sub:rank[1].key,cms:[],cap:null};
+
+  /* --- CM-01 选择性精明 --- */
+  const deltas=[
+    ["示弱定价","P1a","P1b"],
+    ["权益维护","P2a","P2b"],
+    ["规则边界","P3a","P3b"],
+    ["争胜意愿","P4a","P4b"]
+  ].map(d=>({name:d[0],a:d[1],b:d[2],d:pairDelta(d[1],d[2])}))
+   .filter(x=>x.d!==null);
+
+  const valid=deltas.length;
+  const ups=deltas.filter(x=>x.d>=1).length;
+  const strong=deltas.filter(x=>x.d>=2).length;
+  const drops=deltas.filter(x=>x.d<=-2).length;
+
+  if(valid>=3 && ups>valid/2 && strong>=2 && drops===0){
+    out.cms.push({
+      id:"CM-01", name:"选择性精明",
+      body:["你并不追求在每一次交锋中都占据上风。对于结果无关紧要的事情，你通常只投入必要的精力；而当事情开始影响自身的重要利益时，你会明显提高策略投入。",
+            "对你而言，精明本身也是一种需要合理分配的资源——值得的时候才动用它。"],
+      ev:"依据："+deltas.map(x=>x.name+" "+"ABCD"[ans[x.a]]+"→"+"ABCD"[ans[x.b]]).join("、"),
+      limit:"不能据此推断你的实际执行能力很强。"
+    });
+  }
+
+  /* --- CM-02 风险前置 --- */
+  const g1=[ans["Q04"]].filter(v=>v!==undefined);
+  const g2=[ans["Q05"]].filter(v=>v!==undefined);
+  const g3=[ans["F2"],ans["F3"]].filter(v=>v!==undefined);
+  const all=[...g1,...g2,...g3];
+  if(all.length>=4){
+    const high=all.filter(v=>v>=2).length;
+    const groupsWithHigh=[g1.some(v=>v>=2),g2.some(v=>v>=2),g3.some(v=>v>=2)].filter(Boolean).length;
+    const hasD=[g1,g2,g3].filter(g=>g.some(v=>v===3)).length;
+    if(groupsWithHigh===3 && high/all.length>=0.75 && hasD>=2){
+      out.cms.push({
+        id:"CM-02", name:"风险前置",
+        body:["你习惯在事情还没有出问题的时候，就为可能发生的变化做好准备。",
+              "即使合作关系稳定，你也愿意保留其他选择；即使眼前的问题已经解决，你仍然会考虑它是否可能引发后续麻烦。",
+              "比起事后补救，你更倾向于提前保留处理问题的主动权。"],
+        ev:"依据：信息闸门 Q04="+"ABCD"[ans["Q04"]]+"、退路本能 Q05="+"ABCD"[ans["Q05"]]+
+           (g3.length?"、失误处理 "+g3.map(v=>"ABCD"[v]).join("/"):""),
+        limit:"不能直接归因为多疑、缺乏安全感或控制欲强。"
+      });
+    }
+  }
+
+  /* --- CM-03 低残留表演 --- */
+  const exp=[ans["Q10"],ans["F4"]].filter(v=>v!==undefined);
+  const wk=[ans["Q11"],ans["P1a"],ans["P1b"]].filter(v=>v!==undefined);
+  const res=[ans["Q12"],ans["F1"]].filter(v=>v!==undefined);
+  if(exp.length&&wk.length&&res.length>=2){
+    const expHigh=exp.some(v=>v>=2), wkHigh=wk.some(v=>v>=2);
+    const resLow=res.every(v=>v<=1);
+    const notAllLow=exp.filter(v=>v<=1).length + wk.filter(v=>v<=1).length < exp.length+wk.length;
+    if(expHigh&&wkHigh&&resLow&&notAllLow){
+      out.cms.push({
+        id:"CM-03", name:"低残留表演",
+        body:["你愿意根据场合和实际需要调整自己的社交姿态，也能够接受某些表现与真实的自己存在差异。",
+              "当情境结束之后，你较少因为这些刻意的表现而产生持续的心理负担。",
+              "对你而言，临时扮演某种角色，并不意味着需要改变对自己的真实评价。"],
+        ev:"依据：表达切换 "+exp.map(v=>"ABCD"[v]).join("/")+"、示弱 "+wk.map(v=>"ABCD"[v]).join("/")+
+           "、伪装残留 "+res.map(v=>"ABCD"[v]).join("/"),
+        limit:"不推断你擅长撒谎、表演技巧高超，或不会社交疲劳。"
+      });
+    }
+  }
+
+  /* --- 校准 --- */
+  if(Object.keys(capAns).length===CAP.length){
+    const right=CAP.filter(c=>capAns[c.id]===c.ans).length;
+    out.cap={right, total:CAP.length,
+      detail:CAP.map(c=>c.id+(capAns[c.id]===c.ans?"✓":"✗")).join(" ")};
+  }
+  return out;
+}
+
+/* ================== 本地保存 ================== */
+const LS_KEY="yhz_v2_state";
+function saveState(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({a:ans, c:capAns, t:Date.now()}));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function clearState(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+function boot(){
+  const o=loadState();
+  if(!o) return;
+  ans=o.a||{}; capAns=o.c||{};
+  if(Object.keys(ans).length===0) return;
+  flow=buildFlow();
+  const left=flow.findIndex(function(f){ return ans[f.o.id]===undefined; });
+  if(left===-1){
+    RESULT=judge(); renderResult(); show("s-result");
+  }else if(left>0){
+    fi=left; show("s-quiz"); renderQ();
+  }
+}
+
+/* ================== 预览 ================== */
+function makePreset(key){
+  const A=ARCH[key], aim={};
+  A.cond.forEach(function(c){ aim[c[0]] = c[1]>0 ? 3 : 0; });
+  const out={};
+  buildFlow().forEach(function(f){
+    const m=f.o.m;
+    out[f.o.id] = (aim[m]!==undefined) ? aim[m] : 2;
+  });
+  out.P2a=1; out.P2b=3;
+  out.P4a=1; out.P4b=3;
+  return out;
+}
+function showPresets(){
+  const box=document.getElementById("presetList");
+  box.innerHTML=ORDER.map(function(k){
+    const A=ARCH[k];
+    return '<button type="button" class="opt" data-k="'+k+'"'+
+      ' style="width:100%;margin-bottom:9px;background:rgba(255,255,255,.94);text-align:left">'+
+      '<span style="font-size:18px;margin-right:10px">'+A.e+'</span>'+
+      '<span style="color:#3B342C"><b>'+A.n+'</b>　'+A.s+'</span></button>';
+  }).join("");
+  box.onclick=function(ev){
+    ev.stopPropagation();
+    var t=ev.target;
+    while(t && t!==box && !(t.getAttribute && t.getAttribute("data-k"))){
+      t=t.parentNode;
+    }
+    if(!t || t===box) return;
+    runPreset(t.getAttribute("data-k"));
+  };
+  document.getElementById("presetMask").classList.add("on");
+}
+function closePreset(){ document.getElementById("presetMask").classList.remove("on"); }
+function runPreset(k){
+  closePreset();
+  try{
+    flow=buildFlow();
+    ans=makePreset(k);
+    capAns={C1:1,C2:3,C3:1};
+    RESULT=judge();
+    saveState();
+    renderResult();
+    show("s-result");
+  }catch(e){
+    var box=document.getElementById("rbox");
+    box.innerHTML='<div class="card"><p style="color:#9B4A3A">预览出错：'+e.message+'</p></div>';
+    show("s-result");
+  }
+}
+
+/* ================== 流程 ================== */
+function startMain(){ flow=buildFlow(); fi=0; ans={}; capAns={}; capIdx=0; RESULT=null; clearState();
+  show("s-quiz"); renderQ(); }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById(id).classList.add("on"); window.scrollTo({top:0,behavior:"instant"}); }
+
+function renderQ(){
+  const item=flow[fi].o, box=document.getElementById("qbox");
+  const cur=ans[item.id], L=["A","B","C","D"];
+  box.innerHTML='<p class="q">'+item.s.replace(/\n/g,"<br>")+'</p>'+
+    (item.q?'<p class="q" style="font-size:15px;color:#6B4A33;margin-top:-8px">'+item.q+'</p>':'')+
+    '<div class="opts">'+item.o.map((t,i)=>
+      '<button class="opt'+(cur===i?' sel':'')+'" onclick="pick('+i+')"><span class="k">'+L[i]+'</span><span>'+t+'</span></button>'
+    ).join("")+'</div>';
+  document.getElementById("step").textContent=(fi+1)+" / "+flow.length;
+  document.getElementById("fill").style.width=(fi/flow.length*100)+"%";
+  document.getElementById("prev").className="arrow"+(fi===0?" off":"");
+  document.getElementById("next").className="arrow"+(cur===undefined?" off":"");
+  document.getElementById("hint").textContent = cur===undefined?"选一个":"第 "+(fi+1)+" 题";
+}
+function pick(i){
+  const item=flow[fi].o;
+  ans[item.id]=i;
+  saveState();
+  document.querySelectorAll(".opt").forEach(b=>b.classList.remove("sel"));
+  document.querySelectorAll(".opt")[i].classList.add("sel");
+  document.getElementById("next").className="arrow";
+  clearTimeout(window._t);
+  window._t=setTimeout(()=>{ if(fi<flow.length-1){ fi++; renderQ(); } else toCap(); },220);
+}
+function goBack(){ if(fi>0){ fi--; renderQ(); } }
+function goNext(){ if(ans[flow[fi].o.id]===undefined) return;
+  clearTimeout(window._t);
+  if(fi<flow.length-1){ fi++; renderQ(); } else toCap(); }
+
+function toCap(){ capIdx=0; capAns={}; show("s-cap"); renderCap(); }
+function renderCap(){
+  const c=CAP[capIdx], box=document.getElementById("capbox"), L=["A","B","C","D"];
+  const cur=capAns[c.id];
+  box.innerHTML='<p class="q">'+c.s.replace(/\\n/g,'<br>')+'</p>'+
+    (c.q?'<p class="q" style="font-size:15px;color:#6B4A33;margin-top:-8px">'+c.q+'</p>':'')+
+    '<div class="opts">'+c.o.map((t,i)=>
+      '<button class="opt'+(cur===i?' sel':'')+'" onclick="capPick('+i+')"><span class="k">'+L[i]+'</span><span>'+t+'</span></button>'
+    ).join("")+'</div>';
+  document.getElementById("cstep").textContent=(capIdx+1)+" / "+CAP.length;
+  document.getElementById("cfill").style.width=(capIdx/CAP.length*100)+"%";
+  document.getElementById("cnext").className="arrow"+(cur===undefined?" off":"");
+}
+function capPick(i){
+  capAns[CAP[capIdx].id]=i;
+  saveState();
+  document.querySelectorAll("#capbox .opt").forEach(b=>b.classList.remove("sel"));
+  document.querySelectorAll("#capbox .opt")[i].classList.add("sel");
+  document.getElementById("cnext").className="arrow";
+  clearTimeout(window._t2);
+  window._t2=setTimeout(()=>{ if(capIdx<CAP.length-1){ capIdx++; renderCap(); } else finishAll(); },220);
+}
+function capNext(){ if(capAns[CAP[capIdx].id]===undefined) return;
+  clearTimeout(window._t2);
+  if(capIdx<CAP.length-1){ capIdx++; renderCap(); } else finishAll(); }
+function skipCap(){ capAns={}; finishAll(); }
+
+function finishAll(){
+  RESULT=judge();
+  saveState();
+  renderResult();
+  show("s-result");
+}
+
+/* ================== 报告渲染 ================== */
+function pairPara(){
+  const groups=[["示弱","P1a","P1b"],["权益","P2a","P2b"],["规则","P3a","P3b"],["争胜","P4a","P4b"]];
+  let best=null;
+  groups.forEach(g=>{
+    const a=ans[g[1]], b=ans[g[2]];
+    if(a===undefined||b===undefined) return;
+    const d=b-a;
+    if(!best||Math.abs(d)>Math.abs(best.d)) best={name:g[0],d:d,a:a,b:b};
+  });
+  if(!best) return "";
+  function txt(g){
+    const T=NARR.pair[g.name];
+    if(g.d>=1) return T.up;
+    if(g.d<=-1) return T.down;
+    return g.a>=2 ? T.flatHi : T.flatLo;
+  }
+  let out=txt(best);
+  const second=groups.map(g=>{
+    const a=ans[g[1]], b=ans[g[2]];
+    if(a===undefined||b===undefined) return null;
+    return {name:g[0],d:b-a,a:a,b:b};
+  }).filter(x=>x&&x.name!==best.name&&Math.abs(x.d)>=2).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0];
+  if(second && best.d!==0 && Math.sign(second.d)!==Math.sign(best.d)) out+="\n\n另外，"+txt(second);
+  return out;
+}
+
+function radarSVG(ax,size){
+  const S=size||232, R=S*0.29, cx=S/2, cy=S/2;
+  const ang=i=>(-90+i*60)*Math.PI/180;
+  const pt=(i,r)=>[cx+Math.cos(ang(i))*r, cy+Math.sin(ang(i))*r];
+  const ring=(f,dash)=>{const p=AXES.map((_,i)=>pt(i,R*f).join(",")).join(" ");
+    return '<polygon points="'+p+'" fill="none" stroke="'+(dash?"#C9B29B":"#DDCDBA")+'" stroke-width="1" '+(dash?'stroke-dasharray="3 3"':"")+'/>';};
+  let o='<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" style="max-width:100%;height:auto">';
+  o+=ring(1,false)+ring(0.75,false)+ring(0.5,true);
+  AXES.forEach((_,i)=>{const p=pt(i,R);
+    o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#DDCDBA" stroke-width="1"/>';});
+  o+='<polygon points="'+AXES.map((k,i)=>pt(i,R*ax[k]/100).join(",")).join(" ")+
+     '" fill="rgba(154,107,69,.20)" stroke="#8A5B3B" stroke-width="1.6" stroke-linejoin="round"/>';
+  AXES.forEach((k,i)=>{const p=pt(i,R*ax[k]/100);
+    o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="#6B4A33"/>';});
+  AXES.forEach((k,i)=>{
+    let p=pt(i,R+18); const c=Math.cos(ang(i)), w=k.length*11+6;
+    let a="middle";
+    if(c>0.15) a="start"; else if(c<-0.15) a="end";
+    if(a==="start") p[0]=Math.min(p[0],S-w-1);
+    else if(a==="end") p[0]=Math.max(p[0],w+1);
+    else p[0]=Math.max(w/2+1,Math.min(p[0],S-w/2-1));
+    o+='<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="'+a+'" font-size="10.5" fill="#8A7C6D" font-family="inherit" letter-spacing=".5">'+k+'</text>';
+  });
+  return o+'</svg>';
+}
+function levelWord(v){
+  if(v<=30) return ["很低","weak"];
+  if(v<=45) return ["偏低","weak"];
+  if(v<=55) return ["中等",""];
+  if(v<=74) return ["偏高","str"];
+  return ["很高","str"];
+}
+function renderResult(){
+  const {m,ax,main,sub,cms,cap}=RESULT;
+  const A=ARCH[main], S=ARCH[sub];
+  const dims=ax;
+  const order=AXES.slice().sort((a,b)=>dims[b]-dims[a]);
+  let h="";
+  h+='<div class="rhero"><span class="em">'+A.e+'</span><div class="nm">'+A.n+'</div>'+
+     '<div class="pair">底子 '+A.s+' · 手艺 '+S.s+'</div><div class="one">'+A.one+'</div></div>';
+  h+='<div class="radar">'+radarSVG(ax,232)+'</div>';
+  h+='<div class="bars">'+AXES.map(x=>
+      '<div class="brow"><span class="nm">'+x+'</span><span class="tr"><span class="fl" data-w="'+ax[x]+'"></span></span><span class="vl">'+ax[x]+'</span></div>').join("")+'</div>';
+  h+='<div class="actions"><button class="btn" onclick="makeShare()">保存成一张图</button>'+
+     '<button class="btn ghost" onclick="startMain()">再测一次</button></div>';
+  h+='<div style="text-align:center;margin-top:10px">'+
+     '<a onclick="copyTicket()" style="font-size:12px;color:#B0A08C;letter-spacing:.08em;cursor:pointer;'+
+     'border-bottom:1px dotted #CBBBA7;padding-bottom:2px">复制我的答卷</a></div>';
+  h+='<div class="quote">'+A.line+'</div>';
+
+  h+='<h2 class="sec">你的报告</h2>';
+  h+='<div class="narr">';
+  h+=NARR.arch[main].split('\n\n').map(t=>'<p>'+t+'</p>').join('');
+  h+='<p>另外，你身上还有一层不太常用的东西：'+S.one+' 它一般不主动出现——你在大多数场合都用不着它，也懒得动用它。'
+   +'只有场合真的需要，或者你判断这件事值得，它才会接一下手。所以熟人常常觉得，你比第一印象里更有内容。</p>';
+  h+='<p>下面说的，是这套东西在你身上怎么运转：你最强的地方、你在什么条件下会变、以及你最容易吃亏的位置。</p>';
+  var t1 = (order[0]===CORE[main]) ? order[1] : order[0];
+  var t2 = (order[0]===CORE[main]) ? order[2] : order[1];
+  h+=NARR.high[t1].split('\n\n').map(t=>'<p>'+t+'</p>').join('');
+  if(dims[t2]>=dims[t1]-14) h+=NARR.high[t2].split('\n\n').map(t=>'<p>'+t+'</p>').join('');
+  h+='<p>你身上最突出的是'+order[0]+'，最不突出的是'+order[5]+'。这两件事放在一起看，说明你的力气是有方向地使的——你愿意在自己认的地方下注，也允许自己在别处放过自己。'
+   +'这不算短板，只是你把有限的精力分配得更偏心一点。</p>';
+  if(cms.length){
+    cms.forEach(function(cm){ cm.body.forEach(function(t){ h+='<p>'+t+'</p>'; }); });
+    if(!cms.some(function(c){return c.id==='CM-01';})) h+='<p>'+pairPara()+'</p>';
+  } else {
+    h+=pairPara().split('\n\n').map(function(t){return '<p>'+t+'</p>';}).join('');
+  }
+  h+=NARR.low[order[5]].split('\n\n').map(t=>'<p>'+t+'</p>').join('');
+  var uniq=A.manual.filter(function(t){ return NARR.arch[main].indexOf(t.slice(0,8))<0; });
+  if(uniq.length>=2) h+='<p>换一个角度——如果让认识你的人来说，大概会是这样：'+uniq.join('')+'</p>';
+  else h+='<p>你的选择不是固定的。同一件事，条件一变，做法就会跟着变——而变化的方向，往往比变化本身更能说明你是谁。'
+   +'上面说的都是你最常见的那个状态，不是每一个时刻。</p>';
+  h+='<p>你的样子，和别人看到的你之间，通常差一层。'+MIS[main]+'</p>';
+  h+='<p>以上这些说的都是一个大概的样子。真实的人比一份报告复杂：你会因为今天累不累而答得不一样，'
+   +'也会因为在场的另一个人而改主意。这份报告能做的，只是把你自己没太留意的那几条线先画出来——'
+   +'认不认，你自己最清楚。</p>';
+  if(cap){
+    var okn=cap.right;
+    var cline = okn===3
+      ? "还有一件事：你在几道需要判断的题上没有错过。你的直觉在你这儿是真的准，不只是感觉。"
+      : okn===2
+        ? "还有一件事：你在几道需要判断的题上错了一道。你的倾向和判断力大体一致，只是偶尔会把猜测当成结论。"
+        : "还有一件事：你在几道需要判断的题上偏得多。这说明你想怎么应对，和你判断得准不准，是两回事。";
+    h+='<p>'+cline+'</p>';
+  }
+  h+='<p class="narr-end">如果这份报告只让你记住一句话：'+adviceOf(main)+'</p>';
+  h+='</div>';
+
+
+  h+='<div class="foot">心眼子测试 · 第二版试测<br>30 道题，题目和报告都还会改<br><span style="color:#C4B5A3">结果已存在本机，刷新不会丢</span></div>';
+  h+='<div class="disc" style="margin-top:18px;text-align:center">本测试仅供娱乐与自我了解，不是心理测评，不能替代心理咨询、诊断或治疗；结果也不适合用于招聘、婚恋、保险等正式决定。如果你正被某些情绪困扰，建议找专业的人聊聊。</div>';
+
+  document.getElementById("rbox").innerHTML=h;
+  requestAnimationFrame(function(){
+    document.querySelectorAll(".fl").forEach(function(e){ e.style.width=e.dataset.w+"%"; });
+    document.querySelectorAll(".narr p").forEach(function(p){
+      if(p.querySelector("b")) return;
+      var t=p.textContent, i=t.indexOf("。");
+      if(i>2 && i<t.length*0.62){
+        p.innerHTML="<b>"+t.slice(0,i+1)+"</b>"+t.slice(i+1);
+      }
+    });
+  });
+}
+
+/* ================== 答卷文本 ================== */
+function ticketText(){
+  const L=["A","B","C","D"];
+  const parts=[];
+  flow.forEach(function(f){
+    var v=ans[f.o.id];
+    if(v===undefined) return;
+    parts.push(f.o.id+":"+L[v]);
+  });
+  var head="心眼子测试 v2 · 答卷";
+  if(RESULT){
+    head+="\n结果："+ARCH[RESULT.main].n+" / "+ARCH[RESULT.sub].n;
+    if(RESULT.cap) head+="　校准："+RESULT.cap.right+"/"+RESULT.cap.total;
+    if(RESULT.cms.length) head+="　模式："+RESULT.cms.map(function(c){return c.name;}).join("、");
+  }
+  return head+"\n"+parts.join(" ");
+}
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("on");
+  clearTimeout(window._tt);
+  window._tt=setTimeout(function(){ t.classList.remove("on"); },1800);
+}
+function fallbackCopy(txt){
+  var ta=document.createElement("textarea");
+  ta.value=txt;
+  ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); toast("已复制，发给对方就行"); }
+  catch(e){ toast("复制失败，请长按手动选择"); }
+  document.body.removeChild(ta);
+}
+function copyTicket(){
+  var t=ticketText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast("已复制，发给对方就行"); },
+      function(){ fallbackCopy(t); });
+  }else{
+    fallbackCopy(t);
+  }
+}
+
+/* ================== 分享图 ================== */
+function makeShare(){
+  const {ax,main,sub,cms}=RESULT, A=ARCH[main], S=ARCH[sub];
+  const W=750,H=1010,PAD=56,SC=2;
+  const c=document.createElement("canvas"); c.width=W*SC; c.height=H*SC;
+  const x=c.getContext("2d"); x.scale(SC,SC);
+  const F='"Songti SC","STSong","SimSun",serif';
+  x.fillStyle="#F4EDE2"; x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W*0.2,H*0.08,10,W*0.2,H*0.08,W*0.8);
+  g.addColorStop(0,"rgba(154,107,69,.08)"); g.addColorStop(1,"rgba(154,107,69,0)");
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+
+  x.textAlign="center";
+  x.fillStyle="#8A7C6D"; x.font="11px "+F; x.fillText("心 眼 子 测 试",W/2,52);
+  x.font="34px "+F; x.fillText(A.e,W/2,100);
+  x.fillStyle="#6B4A33"; x.font="bold 42px "+F; x.fillText(A.n,W/2,146);
+  x.fillStyle="#8A7C6D"; x.font="12px "+F; x.fillText("底子 "+A.s+" · 手艺 "+S.s,W/2,174);
+  x.fillStyle="#B08A52"; x.font="16px "+F; x.fillText(A.one,W/2,204);
+
+  const cx=W/2, cy=362, R=112;
+  const ang=i=>(-90+i*60)*Math.PI/180;
+  const pt=(i,r)=>[cx+Math.cos(ang(i))*r, cy+Math.sin(ang(i))*r];
+  [1,0.75,0.5].forEach(f=>{
+    x.beginPath();
+    AXES.forEach((_,i)=>{ const p=pt(i,R*f); i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); });
+    x.closePath(); x.strokeStyle = f===0.5?"#C9B29B":"#DDCDBA"; x.lineWidth=1;
+    if(f===0.5) x.setLineDash([4,4]); else x.setLineDash([]); x.stroke();
+  });
+  x.setLineDash([]);
+  AXES.forEach((_,i)=>{ const p=pt(i,R); x.beginPath(); x.moveTo(cx,cy); x.lineTo(p[0],p[1]);
+    x.strokeStyle="#DDCDBA"; x.lineWidth=1; x.stroke(); });
+  x.beginPath();
+  AXES.forEach((k,i)=>{ const p=pt(i,R*ax[k]/100); i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]); });
+  x.closePath(); x.fillStyle="rgba(154,107,69,.22)"; x.fill();
+  x.strokeStyle="#8A5B3B"; x.lineWidth=2; x.stroke();
+  AXES.forEach((k,i)=>{ const p=pt(i,R*ax[k]/100);
+    x.beginPath(); x.arc(p[0],p[1],3,0,Math.PI*2); x.fillStyle="#6B4A33"; x.fill(); });
+  AXES.forEach((k,i)=>{
+    const a=ang(i), px=cx+Math.cos(a)*(R+22), py=cy+Math.sin(a)*(R+22);
+    x.fillStyle="#8A7C6D"; x.font="12px "+F;
+    x.textAlign = Math.abs(Math.cos(a))<0.2?"center":(Math.cos(a)>0?"left":"right");
+    x.fillText(k,px,py+4);
+  });
+  x.textAlign="center";
+
+  const by=536, gap=34;
+  AXES.forEach((k,i)=>{
+    const v=ax[k], y=by+i*gap;
+    x.textAlign="left"; x.fillStyle="#6B4A33"; x.font="13px "+F; x.fillText(k,PAD,y+5);
+    const x0=PAD+62, x1=W-PAD-42;
+    x.fillStyle="#EADFD1"; x.fillRect(x0,y-4,x1-x0,7);
+    const gr=x.createLinearGradient(x0,0,x1,0);
+    gr.addColorStop(0,"#C39A72"); gr.addColorStop(1,"#8A5B3B");
+    x.fillStyle=gr; x.fillRect(x0,y-4,(x1-x0)*v/100,7);
+    x.textAlign="right"; x.fillStyle="#8A7C6D"; x.font="12px "+F; x.fillText(v,W-PAD,y+5);
+  });
+
+  x.textAlign="center";
+  x.strokeStyle="#D6C5B0"; x.lineWidth=1;
+  x.beginPath(); x.moveTo(PAD,742); x.lineTo(W-PAD,742); x.stroke();
+  x.fillStyle="#6B4A33"; x.font="21px "+F; x.fillText(A.line,W/2,788);
+  x.beginPath(); x.moveTo(PAD,824); x.lineTo(W-PAD,824); x.stroke();
+  x.fillStyle="#8A7C6D"; x.font="11px "+F; x.fillText("心眼子测试 · 第二版",W/2,868);
+  x.fillStyle="#B3A18D"; x.font="10px "+F; x.fillText("第二版 · 试测",W/2,890);
+
+  shareURL=c.toDataURL("image/png");
+  const im=document.getElementById("shareimg");
+  im.onload=()=>document.getElementById("mask").classList.add("on");
+  im.onerror=()=>document.getElementById("mask").classList.add("on");
+  im.src=shareURL;
+}
+function closeMask(){ document.getElementById("mask").classList.remove("on"); }
+function downloadImg(){
+  if(!shareURL) return;
+  const a=document.createElement("a");
+  a.href=shareURL; a.download="心眼子测试_"+(RESULT?ARCH[RESULT.main].n:"结果")+".png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+try{ boot(); }catch(e){}
+</script>
+</body>
+</html>

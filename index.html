@@ -849,7 +849,8 @@ function renderResult(){
   h+='</div>';
 
 
-  h+='<div class="foot">心眼子测试 · 第二版试测<br>30 道题，题目和报告都还会改<br><span style="color:#C4B5A3">结果已存在本机，刷新不会丢</span></div>';
+  h+='<div class="foot">心眼子测试 · 第二版试测<br>30 道题，题目和报告都还会改<br>'
+     +'<span style="color:#C4B5A3">'+(REPLAY?'这是别人的答卷回放':'结果已存在本机，刷新不会丢')+'</span></div>';
   h+='<div class="disc" style="margin-top:18px;text-align:center">本测试仅供娱乐与自我了解，不是心理测评，不能替代心理咨询、诊断或治疗；结果也不适合用于招聘、婚恋、保险等正式决定。如果你正被某些情绪困扰，建议找专业的人聊聊。</div>';
 
   document.getElementById("rbox").innerHTML=h;
@@ -863,6 +864,51 @@ function renderResult(){
       }
     });
   });
+}
+
+/* ================== 答卷编码 / 回放 ================== */
+var REPLAY=false;
+function liveBase(){
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    return location.origin+location.pathname;
+  }
+  return "https://sadonia-xiy.github.io/xin-yan-zi/";
+}
+function encodeAns(){
+  var L="ABCD";
+  var body=buildFlow().map(function(f){
+    var v=ans[f.o.id];
+    return (v===undefined) ? "-" : L[v];
+  }).join("");
+  var tail=CAP.map(function(c){
+    var v=capAns[c.id];
+    return (v===undefined) ? "-" : L[v];
+  }).join("");
+  return body+tail;
+}
+function decodeAns(str){
+  var f=buildFlow(), out={}, n=0;
+  for(var i=0;i<f.length && i<str.length;i++){
+    var idx="ABCD".indexOf(str[i]);
+    if(idx<0) continue;
+    out[f[i].o.id]=idx; n++;
+  }
+  if(n<f.length) return null;
+  var tail=str.slice(f.length);
+  CAP.forEach(function(c,k){
+    var idx="ABCD".indexOf(tail[k]||"-");
+    if(idx>=0) capAns[c.id]=idx;
+  });
+  return out;
+}
+function bootFromUrl(){
+  var m=location.search.match(/[?&]a=([A-Da-d\-]+)/);
+  if(!m) return false;
+  var parsed=decodeAns(m[1].toUpperCase());
+  if(!parsed) return false;
+  ans=parsed; flow=buildFlow(); REPLAY=true;
+  RESULT=judge(); renderResult(); show("s-result");
+  return true;
 }
 
 /* ================== 答卷文本 ================== */
@@ -880,7 +926,7 @@ function ticketText(){
     if(RESULT.cap) head+="　校准："+RESULT.cap.right+"/"+RESULT.cap.total;
     if(RESULT.cms.length) head+="　模式："+RESULT.cms.map(function(c){return c.name;}).join("、");
   }
-  return head+"\n"+parts.join(" ");
+  return head+"\n"+parts.join(" ")+"\n回放："+liveBase()+"?a="+encodeAns();
 }
 function toast(msg){
   var t=document.getElementById("toast");
@@ -986,7 +1032,7 @@ function downloadImg(){
   a.href=shareURL; a.download="心眼子测试_"+(RESULT?ARCH[RESULT.main].n:"结果")+".png";
   document.body.appendChild(a); a.click(); a.remove();
 }
-try{ boot(); }catch(e){}
+try{ if(!bootFromUrl()) boot(); }catch(e){}
 </script>
 </body>
 </html>

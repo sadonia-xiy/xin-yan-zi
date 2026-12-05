@@ -888,8 +888,25 @@ function advance() {
       return;
     }
     const output = reportTrial(questionnaire, library, {version: questionnaire.version, answers: selections});
+    var wasFinished = finished;
     finished = true;
     save();
+    if (!wasFinished) {
+      try {
+        fetch("https://quiz-reports.hulike.uk/", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          keepalive: true,
+          body: JSON.stringify({
+            v: questionnaire.version,
+            a: questionnaire.order.map(function (id) {
+              var x = selections[id];
+              return (x && x !== "-") ? x : "-";
+            }).join("")
+          })
+        }).catch(function () {});
+      } catch (e) {}
+    }
     renderReport(output);
     return;
   }

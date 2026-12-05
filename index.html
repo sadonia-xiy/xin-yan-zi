@@ -261,7 +261,7 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
       </div>
       <div class="card">
         <h3>答完会看到什么</h3>
-        <p>一份包含人物分析和建议的报告。作答过程中有三道选做题。</p>
+        <p>33 道题全部作答后，查看人物分析和建议。</p>
       </div>
     </div>
     <p class="disc link-status" id="old-link" hidden>这个答卷链接无法识别或内容不完整。</p>
@@ -281,7 +281,6 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
     <div class="nav">
       <button class="arrow" id="prev" aria-label="上一题">←</button>
       <span class="navhint" id="hint">选一个</span>
-      <button class="arrow" id="skip" hidden>跳过</button>
       <button class="arrow" id="next" aria-label="下一题">→</button>
     </div>
   </section>
@@ -825,6 +824,8 @@ const get = id => document.getElementById(id);
 const storageKey = 'xinyanzi-' + questionnaire.version;
 const letters = 'ABCD';
 const total = questionnaire.order.length;
+const advanceDelay = 220;
+let advanceTimer;
 let position = 0;
 let selections = {};
 let finished = false;
@@ -850,6 +851,7 @@ function save() {
 }
 
 function reset() {
+  clearTimeout(advanceTimer);
   const url = new URL(location.href);
   if (url.searchParams.has('a')) {
     url.searchParams.delete('a');
@@ -870,7 +872,6 @@ function renderQuestion() {
   get('prev').disabled = position === 0;
   get('next').textContent = position + 1 === total ? '完成' : '→';
   get('next').setAttribute('aria-label', position + 1 === total ? '查看报告' : '下一题');
-  get('skip').hidden = !q.optional;
   get('qbox').innerHTML = '<p class="q">' + escapeText(q.stem).replace(/\n/gu,'<br>') + '</p>'
     + (q.prompt ? '<p class="q prompt">' + escapeText(q.prompt) + '</p>' : '')
     + '<div class="opts">' + q.options.map((option,i) =>
@@ -891,14 +892,18 @@ function updateChoice() {
   });
 }
 
-function advance(skip = false) {
-  const q = questionnaire.questions[position];
-  if (skip) {
-    if (!q.optional) return;
-    selections[q.id] = null;
-  } else if (!valid(selections[q.id])) return;
+function advance() {
+  clearTimeout(advanceTimer);
+  if (!valid(selections[questionnaire.questions[position].id])) return;
 
   if (position + 1 === total) {
+    const unanswered = questionnaire.order.findIndex(id => !valid(selections[id]));
+    if (unanswered !== -1) {
+      position = unanswered;
+      save();
+      renderQuestion();
+      return;
+    }
     const output = reportTrial(questionnaire, library, {version: questionnaire.version, answers: selections});
     finished = true;
     save();
@@ -1009,7 +1014,11 @@ function restore() {
       ({position,selections,finished} = state);
       if (finished) renderReport(reportTrial(questionnaire,library,{version:questionnaire.version,answers:selections}),
         '结果已保存在此浏览器');
-      else renderQuestion();
+      else {
+        const firstUnanswered = questionnaire.order.findIndex(id => !valid(selections[id]));
+        if (firstUnanswered !== -1 && firstUnanswered < position) position = firstUnanswered;
+        renderQuestion();
+      }
       return;
     }
   } catch { position = 0; selections = {}; finished = false; }
@@ -1022,10 +1031,15 @@ get('qbox').addEventListener('click',event => {
   selections[questionnaire.questions[position].id] = letters[Number(option.dataset.pick)];
   save();
   updateChoice();
+  clearTimeout(advanceTimer);
+  const answeredPosition = position;
+  advanceTimer = setTimeout(() => {
+    if (position === answeredPosition) advance();
+  },advanceDelay);
 });
-get('skip').addEventListener('click',() => advance(true));
 get('next').addEventListener('click',() => advance());
 get('prev').addEventListener('click',() => {
+  clearTimeout(advanceTimer);
   if (position === 0) return;
   position--;
   save();

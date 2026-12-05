@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>心眼子测试 V3 · Ash 方案 B</title>
+<title>心眼子测试</title>
 <style>
 :root {
   color-scheme: light;
@@ -86,7 +86,7 @@ h1 em { white-space:nowrap; font-style:normal; color:var(--lime); }
 .card { background:#ffffffdb; border:1px solid var(--line); border-radius:18px; padding:18px 23px; }
 .card h3 { color:var(--plum); font-size:15px; margin:0 0 5px; }
 .card p { margin:0; font-size:14px; color:var(--muted); }
-.intro-links { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 20px; margin-top:17px; }
+.legacy-result { display:block; margin:16px auto 0; }
 .text-link { font-size:13px; padding:3px 1px; border:0; border-bottom:1px solid #bba7da; background:none; color:var(--accent); }
 .disc,.foot { font-size:12px; text-align:center; color:var(--muted); margin:0; }
 #s-quiz,#s-cap { max-width:780px; margin:auto; }
@@ -150,8 +150,6 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
 .narr p b { color:var(--plum); }
 .narr p:last-child { margin-bottom:0; }
 .narr-end { padding:14px 18px; background:var(--lavender); border-left:3px solid #936fc8; border-radius:0 10px 10px 0; }
-.foot { margin-top:26px; line-height:1.85; }
-.foot span { color:var(--muted) !important; }
 .toast {
   position:fixed; z-index:80; left:50%; bottom:34px; max-width:calc(100% - 28px);
   transform:translateX(-50%); padding:9px 15px; border-radius:10px; background:var(--plum);
@@ -164,8 +162,6 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
 .mask .inner p { color:var(--plum); margin:10px 0 0; font-size:14px; }
 .mask img { display:block; width:auto; max-width:100%; max-height:65vh; margin:auto; border-radius:9px; }
 .mask .close { margin-top:12px; }
-#presetMask .inner > p { margin:0 0 14px; font-weight:700; }
-#presetList .opt { background:var(--lavender) !important; }
 @media (max-width:720px) {
   .wrap { width:calc(100% - 28px); padding-top:13px; }
   .sitehead { margin-bottom:12px; }
@@ -195,7 +191,6 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
 .navhint { margin:0 auto; }
 .prompt { color:var(--accent); font-size:15px; margin-top:-7px; }
 .link-status { margin-top:13px; }
-#presetList { display:grid; gap:8px; }
 .rhero.has-tags { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:22px; align-items:center; }
 .profile-identity { width:max-content; max-width:100%; min-width:0; margin:auto; text-align:left; }
 .profile-meta { display:grid; gap:4px; margin:12px 0 0; font-size:14px; line-height:1.45; }
@@ -265,11 +260,7 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
       </div>
     </div>
     <p class="disc link-status" id="old-link" hidden>这个答卷链接无法识别或内容不完整。</p>
-    <div class="intro-links">
-      <button class="text-link" id="legacy-result" hidden>查看上次的旧版报告</button>
-      <button class="text-link" onclick="showPresets()">预览不同人格 <span aria-hidden="true">↗</span></button>
-      <p class="disc">仅供娱乐与自我了解。不是心理测评，不构成诊断或专业建议。</p>
-    </div>
+    <button class="text-link legacy-result" id="legacy-result" hidden>查看上次的旧版报告</button>
   </section>
 
   <section class="screen" id="s-quiz">
@@ -289,14 +280,6 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
 </div>
 
 <div class="toast" id="toast"></div>
-
-<div class="mask" id="presetMask" onclick="closePreset()">
-  <div class="inner" onclick="event.stopPropagation()">
-    <p>选一个，直接看报告</p>
-    <div id="presetList"></div>
-    <button class="btn ghost close" onclick="closePreset()">取消</button>
-  </div>
-</div>
 
 <div class="mask" id="mask" onclick="closeMask()">
   <div class="inner" onclick="event.stopPropagation()">
@@ -669,7 +652,7 @@ function makeSummaryCanvas(profile){
   x.textAlign="center";
   x.strokeStyle="#d9cce9"; x.lineWidth=1;
   x.beginPath(); x.moveTo(PAD,742+chartOffset); x.lineTo(W-PAD,742+chartOffset); x.stroke();
-  x.fillStyle="#625873"; x.font="14px "+F; x.fillText("心眼子测试 · V3",W/2,779+chartOffset);
+  x.fillStyle="#625873"; x.font="14px "+F; x.fillText("心眼子测试",W/2,779+chartOffset);
 
   return c;
 }
@@ -907,7 +890,7 @@ function advance() {
     const output = reportTrial(questionnaire, library, {version: questionnaire.version, answers: selections});
     finished = true;
     save();
-    renderReport(output, '结果已保存在此浏览器');
+    renderReport(output);
     return;
   }
   position++;
@@ -915,7 +898,7 @@ function advance() {
   renderQuestion();
 }
 
-function renderReport({report,profile}, status) {
+function renderReport({report,profile}) {
   const {labels, analysis, advice} = report;
   RESULT = profile?.main ? {ax:profile.axes, main:profile.main, sub:profile.sub, labels} : null;
   shareURL = null;
@@ -948,7 +931,6 @@ function renderReport({report,profile}, status) {
     + '</div></section><section class="report-body" aria-labelledby="advice-title"><h2 class="sec" id="advice-title">综合建议</h2>'
     + '<div class="narr">' + advice.map(item => '<section><h3>' + escapeText(item.title) + '</h3><p>'
       + escapeText(item.text) + '</p></section>').join('') + '</div></section>'
-    + '<p class="foot">心眼子测试 · V3 方案 B<br>' + escapeText(status) + '</p>'
     + '<p class="disc">仅供娱乐与自我了解。不是心理测评，不构成诊断或专业建议。</p>'
     + '<div class="full-export"><button class="btn" id="share-full">保存完整报告</button></div>';
   get('share-full').addEventListener('click',() => makeFullShare(report));
@@ -956,33 +938,6 @@ function renderReport({report,profile}, status) {
   get('share')?.addEventListener('click',makeShare);
   show('s-result');
 }
-
-function previewAnswers(key) {
-  const answers = Object.fromEntries(library.contract.mainQuestions.map(id => [id,'B']));
-  for (const [name,direction] of ARCH[key].cond) {
-    for (const id of questionnaire.mechanisms[name].ordinal) answers[id] = direction > 0 ? 'D' : 'A';
-  }
-  return answers;
-}
-
-function showPresets() {
-  get('presetList').replaceChildren(...questionnaire.animalOrder.map(key => {
-    const animal = ARCH[key];
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'opt';
-    button.textContent = animal.e + '　' + animal.n + ' · ' + animal.s;
-    button.addEventListener('click',() => {
-      closePreset();
-      const output = reportTrial(questionnaire,library,{version:questionnaire.version,answers:previewAnswers(key)});
-      renderReport(output, '模拟答卷 · 人格预览');
-    });
-    return button;
-  }));
-  get('presetMask').classList.add('on');
-}
-
-function closePreset() { get('presetMask').classList.remove('on'); }
 
 function showPreviousResult() {
   try {
@@ -992,7 +947,7 @@ function showPreviousResult() {
     const button = get('legacy-result');
     button.hidden = false;
     button.addEventListener('click',() => {
-      renderReport(replayReport(questionnaire,library,history,null,encoded), '历史答卷 · 按原版本回放');
+      renderReport(replayReport(questionnaire,library,history,null,encoded));
     });
   } catch {}
 }
@@ -1002,8 +957,7 @@ function restore() {
   if (params.has('a')) {
     const version = params.get('v');
     try {
-      renderReport(replayReport(questionnaire,library,history,version,params.get('a')),
-        version === questionnaire.version ? '方案 B 答卷回放' : '历史答卷 · 按原版本回放');
+      renderReport(replayReport(questionnaire,library,history,version,params.get('a')));
       return;
     } catch { get('old-link').hidden = false; return; }
   }
@@ -1012,8 +966,7 @@ function restore() {
     if (state?.version === questionnaire.version && Number.isInteger(state.position)
         && state.position >= 0 && state.position < total && state.selections) {
       ({position,selections,finished} = state);
-      if (finished) renderReport(reportTrial(questionnaire,library,{version:questionnaire.version,answers:selections}),
-        '结果已保存在此浏览器');
+      if (finished) renderReport(reportTrial(questionnaire,library,{version:questionnaire.version,answers:selections}));
       else {
         const firstUnanswered = questionnaire.order.findIndex(id => !valid(selections[id]));
         if (firstUnanswered !== -1 && firstUnanswered < position) position = firstUnanswered;

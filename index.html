@@ -156,11 +156,15 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
   margin-bottom:7px; font-weight:400;
 }
 .hero-say { margin:14px 0 0; font-size:13px; line-height:1.75; color:#ded4ff; text-align:center; }
-.axis-say { margin:16px 0 2px; padding-top:14px; border-top:1px dashed #e2d9f0; }
+.rhero .profile-identity { text-align:center; }
+.rhero .profile-meta { display:inline-grid; margin:0 auto; text-align:left; gap:4px 0; }
+.axis-say { margin:16px 0 2px; padding-top:14px; border-top:1px dashed #e2d9f0; text-align:center; }
 .axis-say p { margin:0 0 6px; font-size:13.5px; line-height:1.8; }
 .axis-say p:last-child { margin-bottom:0; }
 .as-strong { color:#4a3570; }
 .as-weak { color:#6b5b8a; }
+.bridge { background:#f7f3ff; border:1px solid #e2d9f0; }
+.bridge p { margin:0; font-size:14px; line-height:1.9; color:#4a3570; }
 .verdict {
   margin:14px 0 0; padding:18px 20px; border-radius:18px;
   background:linear-gradient(160deg,#efe9ff,#faf7ff); border:1px solid #ddd0f5;
@@ -987,7 +991,7 @@ function renderReport({report,profile}) {
     A34:'底线',A35:'算账',A36:'底线',B01:'看人',B02:'布局',B03:'看人',B04:'算账',B05:'底线',
     B06:'自保',B07:'底线',B08:'底线',B09:'底线',B10:'布局',B11:'布局',B12:'表演',B13:'算账'
   };
-  let axisSayHTML = '', heroSay = '';
+  let axisSayHTML = '', heroSay = '', cfgA = {}, cfgS = {}, bridgeHTML = '';
 
   if (profile && profile.axes) {
     const ax = profile.axes;
@@ -1015,6 +1019,62 @@ function renderReport({report,profile}) {
     cheetah: '你像猎豹——平时不动，动起来一次到位。',
     hedgehog: '你像刺猬——不主动招惹谁，也不让谁轻易进来。'
   };
+  const ANIMAL_CFG = {
+    crow: { subtitle: '攒情报再出手',
+      summary: '你像乌鸦——别人聊天，你在记账；等摸清谁最急、哪边有油水，你才决定站哪边。',
+      weakLead: '你是「攒情报再出手」的乌鸦，心眼子长在',
+      buckets: ['A', 'C'],
+      same: '下面的分析也印证了你乌鸦的打法——先悄悄把信息和筹码收齐，再算清楚值不值得出手，绝不打没底的仗。',
+      diff: '虽然你底色是爱暗中观察的乌鸦，但下面几条策略暴露了你{SUB}那一面——摸清底牌后，你并不只闷着看，该换条件或直接亮态度时一样很果断。' },
+    fox: { subtitle: '换条件盘活局',
+      summary: '你像狐狸——硬碰硬划不来，你擅长换说法、找中间人、拿条件换条件，把死局盘活。',
+      weakLead: '你是「换条件盘活局」的狐狸，心眼子长在',
+      buckets: ['B', 'C'],
+      same: '下面选出的策略很符合你狐狸的习惯——遇到卡点不硬撞，而是靠换说法、搭关系、重谈条件来替自己争取筹码。',
+      diff: '虽然你底色是擅长斡旋的狐狸，但下面几条策略带出了你{SUB}那一面——真碰到没法换条件的硬茬，你也会收起客套，按规矩或退路来办。' },
+    spider: { subtitle: '提前织网留后手',
+      summary: '你像蜘蛛——口风紧、备胎足，大事小事都习惯先留一条退路，绝不把筹码押在单一的人身上。',
+      weakLead: '你是「提前织网留后手」的蜘蛛，心眼子长在',
+      buckets: ['A'],
+      same: '下面的策略跟你的蜘蛛底色严丝合缝——不管别人怎么画饼，你永远先把退路和备选织好，随时保证自己有得选。',
+      diff: '虽然你底色是步步留后手的蜘蛛，但下面几条策略露出了你{SUB}那一面——遇到合适机会时，你也会主动往前跨一步，而不只是守在自己的网里。' },
+    owl: { subtitle: '看透了才肯动',
+      summary: '你像猫头鹰——一眼就能看穿对方图什么，但条款没写死、疑点没核实前，你绝不轻易点头。',
+      weakLead: '你是「看透了才肯动」的猫头鹰，心眼子长在',
+      buckets: ['A', 'C'],
+      same: '下面的报告正合你猫头鹰的节奏——先看透局势和对方用意，把关键条件核对清楚，再决定值不值得下场。',
+      diff: '虽然你底色是冷静观望的猫头鹰，但下面几条策略体现了你{SUB}那一面——看清之后，你在具体博弈里比自己想的更敢直接出手。' },
+    chameleon: { subtitle: '看场子算新账',
+      summary: '你像变色龙——到什么场子就能换什么姿态，该配合时能演到位，条件一变就立马重算值不值。',
+      weakLead: '你是「看场子算新账」的变色龙，心眼子长在',
+      buckets: ['B', 'C'],
+      same: '下面的策略很贴合你变色龙的路数——不被面子和沉没成本绑死，场子变了就换打法，账算不过来就果断收手。',
+      diff: '虽然你底色是灵活应变的变色龙，但下面几条策略显示了你{SUB}那一面——在一些你认定的原则或退路上，你其实比表面看起来更拧、更有主意。' },
+    cheetah: { subtitle: '平时省力见利才扑',
+      summary: '你像猎豹——小事懒得折腾，能过就过；可一旦动到真金白银或核心机会，你立马换打法一次到位。',
+      weakLead: '你是「平时省力见利才扑」的猎豹，心眼子长在',
+      buckets: ['C', 'D'],
+      same: '下面的策略完全是你猎豹的风格——把力气省在无关紧要的小事上，一旦利益和结果够分量，出手绝不拖泥带水。',
+      diff: '虽然你底色是不爱纠缠小事的猎豹，但下面几条策略补出了你{SUB}那一面——在真正扑出去之前，你也在悄悄做核对和铺垫，并不是盲目硬冲。' },
+    hedgehog: { subtitle: '守红线踩线必追',
+      summary: '你像刺猬——平时不主动招惹谁，但规矩和边界卡得很死；谁敢抢功或踩线，一定拿事实追到底。',
+      weakLead: '你是「守红线踩线必追」的刺猬，心眼子长在',
+      buckets: ['D'],
+      same: '下面的策略很符合你刺猬的脾气——不爱搞弯弯绕，但只要谁越了你的边界或动了你的功劳，你会直接把事实摆上桌、追责到底。',
+      diff: '虽然你底色是寸步不让的刺猬，但下面几条策略展现了你{SUB}那一面——只要还没踩到你的底线，你其实挺懂得用算账或换条件来省去没必要的冲突。' },
+    rabbit: { subtitle: '明牌省力直来直去',
+      summary: '你像兔子——不喜欢猜来猜去，也很少提前设防，有事按字面接、有意见直接说，靠把东西做好来赢。',
+      weakLead: '你是「明牌省力直来直去」的兔子，心眼子长在',
+      buckets: ['D'],
+      same: '下面的报告很符合你兔子的坦率——少在心眼和套路上耗精力，习惯按明面规则出牌，靠直说和硬实力解决问题。',
+      diff: '虽然你底色是直来直去的兔子，但下面几条策略暴露了你{SUB}那一面——吃过亏或遇到关键利益时，你也会突然警觉起来，给自己留一手。' }
+  };
+  const BUCKET = {
+    X17:'A',X18:'A',X24:'A',X25:'A',R08:'A',Y05:'A',Y06:'A',Y13:'A',Y15:'A',Y21:'A',Y26:'A',Y31:'A',Y34:'A',
+    X04:'B',Y02:'B',Y04:'B',Y12:'B',Y14:'B',Y16:'B',Y17:'B',Y20:'B',Y24:'B',Y25:'B',Y28:'B',Y30:'B',Y32:'B',
+    'CM-01':'C',X01:'C',X06:'C',X08:'C',X19:'C',X20:'C',R01:'C',R02:'C',R05:'C',R06:'C',Y10:'C',Y11:'C',Y18:'C',Y19:'C',Y29:'C',Y33:'C',Y35:'C',
+    X02:'D',X07:'D',X14:'D',X15:'D',X27:'D',X29:'D',X30:'D',X31:'D',R07:'D',R09:'D',Y01:'D',Y03:'D',Y07:'D',Y08:'D',Y09:'D',Y22:'D',Y23:'D',Y27:'D'
+  };
 
   if (RESULT) {
     const ax = RESULT.ax;
@@ -1031,11 +1091,24 @@ function renderReport({report,profile}) {
       '算账': '这事到底值不值，你平时算得不够细。',
       '底线': '在规矩和边界上，你让步得比多数人早。'
     };
-    heroSay = PRAISE[profile.main] || '';
+    cfgA = ANIMAL_CFG[profile.main] || {};
+    cfgS = ANIMAL_CFG[profile.sub] || {};
+    heroSay = cfgA.summary || '';
     axisSayHTML = '<div class="axis-say">'
-      + '<p class="as-strong">你的心眼子长在' + sorted.slice(0, 2).join('和')
-      + '上了，而' + weak + '则是你的短板。</p>'
+      + '<p class="as-strong">' + (cfgA.weakLead || '你的心眼子长在')
+      + sorted.slice(0, 2).join('和') + '上，而' + weak + '则是你的短板。</p>'
       + '<p class="as-weak">' + (WEAK[weak] || '') + '</p></div>';
+    const t2b = {};
+    (library.analysis || []).forEach(function (a) { if (a.copy && a.copy.title) t2b[a.copy.title] = BUCKET[a.id]; });
+    const cnt = { A: 0, B: 0, C: 0, D: 0 };
+    analysis.forEach(function (it) { const b = t2b[it.title]; if (b) cnt[b] += 1; });
+    const maxN = Math.max(cnt.A, cnt.B, cnt.C, cnt.D);
+    const dom = (cfgA.buckets || []).filter(function (b) { return cnt[b] === maxN; })[0]
+      || Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0];
+    const sameDir = !dom || cnt[dom] === 0 || (cfgA.buckets || []).indexOf(dom) >= 0;
+    const bridgeTxt = sameDir ? (cfgA.same || '')
+      : (cfgA.diff || '').replace('{SUB}', (ARCH[profile.sub] || {}).n || '另一面');
+    bridgeHTML = bridgeTxt ? '<section class="report-body bridge"><p>' + escapeText(bridgeTxt) + '</p></section>' : '';
   }
 
   shareURL = null;
@@ -1048,7 +1121,7 @@ function renderReport({report,profile}) {
     tags = '';
     profileHTML = '<div class="rhero' + (tags ? ' has-tags' : '') + '"><div class="profile-identity"><span class="em">'
       + escapeText(A.e) + '</span><div class="nm">' + escapeText(A.n) + '</div><dl class="profile-meta">'
-      + profileFields(A,S).map(([label,value]) => '<div><dt>' + escapeText(label)
+      + [['底色', cfgA.subtitle || A.s],['另一面', S.n + ' · ' + (cfgS.subtitle || S.s)]].map(([label,value]) => '<div><dt>' + escapeText(label)
         + '</dt><dd>' + escapeText(value) + '</dd></div>').join('') + '</dl>'
       + (heroSay ? '<p class="hero-say">' + escapeText(heroSay) + '</p>' : '')
       + '</div>' + tags + '</div>'
@@ -1065,6 +1138,7 @@ function renderReport({report,profile}) {
   get('rbox').innerHTML = '<section aria-label="人格标签与可视化结果">' + profileHTML
     + '<div class="actions">' + (RESULT ? '<button class="btn" id="share">保存成一张图</button>' : '')
     + '</div><div class="scroll-hint">往下滑，有完整分析和建议 ↓</div></section>'
+    + bridgeHTML
     + '<section class="report-body" aria-labelledby="analysis-title"><h2 class="sec" id="analysis-title">综合人物分析</h2>'
     + '<div class="narr">' + analysis.map(item => '<section class="report-analysis"><h3>'
       + escapeText(item.title) + '</h3>' + item.paragraphs.map(text => '<p>' + escapeText(text) + '</p>').join('') + '</section>').join('')

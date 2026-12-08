@@ -678,7 +678,8 @@ function makeSummaryCanvas(profile){
   const labelX=333, labelWidth=W-labelX-46, lineHeight=25, labelSpacing=11;
   const labelFont='20px '+F;
   x.font=labelFont;
-  const statements=labels.map(label => wrapImageText(x,label,labelWidth));
+  const summaryLine=(ANIMAL_CFG[main]&&ANIMAL_CFG[main].summary)||labels.join('、');
+  const statements=[wrapImageText(x,summaryLine,labelWidth)];
   const listHeight=statements.reduce((sum,lines)=>sum+lines.length*lineHeight,0)
     + Math.max(0,statements.length-1)*labelSpacing;
   const headerHeight=Math.max(224,listHeight+44);

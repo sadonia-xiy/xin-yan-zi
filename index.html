@@ -998,6 +998,16 @@ function renderReport({report,profile}) {
     }
   }
   RESULT = profile?.main ? {ax:profile.axes, main:profile.main, sub:profile.sub, labels} : null;
+  const PRAISE = {
+    owl: '你像猫头鹰——不急着开口，但该看见的都看见了。',
+    fox: '你像狐狸——一句话能换三种说法，意思一个没丢。',
+    spider: '你像蜘蛛——别人还在应付眼前，你已经把网铺好了。',
+    crow: '你像乌鸦——别人聊天，你在收集；别人表态，你在判断。',
+    chameleon: '你像变色龙——到什么地方，就能变成什么样的人。',
+    rabbit: '你像兔子——有什么说什么，跟你打交道不用猜。',
+    cheetah: '你像猎豹——平时不动，动起来一次到位。',
+    hedgehog: '你像刺猬——不主动招惹谁，也不让谁轻易进来。'
+  };
   shareURL = null;
   let tags = '';
 
@@ -1005,9 +1015,7 @@ function renderReport({report,profile}) {
   if (RESULT) {
     const {ax,main,sub} = RESULT;
     const A = ARCH[main], S = ARCH[sub];
-    tags = labels.length ? '<p class="profile-say">你是' + escapeText(A.n) + '——' + escapeText(A.s)
-      + '，身上还带一层' + escapeText(S.n) + '。最明显的是这几处：' + escapeText(labels.join('、'))
-      + '。这几样凑在一起，不是随便谁都能同时具备的。</p>' : '';
+    tags = '';
     profileHTML = '<div class="rhero' + (tags ? ' has-tags' : '') + '"><div class="profile-identity"><span class="em">'
       + escapeText(A.e) + '</span><div class="nm">' + escapeText(A.n) + '</div><dl class="profile-meta">'
       + profileFields(A,S).map(([label,value]) => '<div><dt>' + escapeText(label)
@@ -1043,6 +1051,7 @@ function renderReport({report,profile}) {
       + '<div class="vline">最硬：' + sorted.slice(0, 2).join('、')
       + '　最松：' + sorted.slice(-2).reverse().join('、') + '</div>'
       + '<div class="vweak">' + (WEAK[weak] || '') + '</div>'
+      + '<div class="vpraise">' + (PRAISE[profile.main] || '') + '</div>'
       + '</div>';
   }
 

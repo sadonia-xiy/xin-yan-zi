@@ -167,6 +167,13 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
   color:#faf7ff; padding:4px 11px; border-radius:20px; }
 .vline { font-size:13.5px; color:#4a3570; line-height:1.75; }
 .vweak { margin-top:7px; font-size:13.5px; color:#6b5b8a; line-height:1.75; }
+.profile-say { grid-column:2; margin:0; font-size:13px; line-height:1.85; color:#e8e0ff; text-align:left; }
+.vpraise { margin-top:12px; padding-top:12px; border-top:1px dashed #ddd0f5;
+  font-size:13.5px; line-height:1.85; color:#4a3570; }
+.advice-weak { background:#f7f2ff; border-left:3px solid #7a5fc4; border-radius:0 12px 12px 0;
+  padding:12px 14px; margin:14px 0; }
+.weak-pill { display:inline-block; font-size:10.5px; letter-spacing:.14em; background:#7a5fc4;
+  color:#fff; padding:2px 8px; border-radius:20px; margin-right:8px; vertical-align:2px; }
 .scroll-hint { text-align:center; font-size:12px; color:#8a7fa5; letter-spacing:.1em; margin:16px 0 2px; }
 .restart-row { text-align:center; margin:28px 0 12px; }
 .report-body > h2.sec {
@@ -965,16 +972,42 @@ function advance() {
 }
 
 function renderReport({report,profile}) {
-  const {labels, analysis, advice} = report;
+  const {labels, analysis} = report;
+  let advice = report.advice.slice();
+  const ADV_AXIS = {
+    A01:'底线',A02:'自保',A03:'底线',A04:'看人',A05:'底线',A07:'自保',A09:'算账',A10:'看人',
+    A11:'底线',A12:'算账',A15:'底线',A16:'自保',A18:'看人',A19:'看人',A20:'算账',A21:'底线',
+    A23:'表演',A25:'自保',A27:'看人',A28:'布局',A29:'布局',A31:'布局',A32:'表演',A33:'自保',
+    A34:'底线',A35:'算账',A36:'底线',B01:'看人',B02:'布局',B03:'看人',B04:'算账',B05:'底线',
+    B06:'自保',B07:'底线',B08:'底线',B09:'底线',B10:'布局',B11:'布局',B12:'表演',B13:'算账'
+  };
+
+  if (profile && profile.axes) {
+    const ax = profile.axes;
+    const weakAxis = Object.keys(ax).sort((a, b) => ax[a] - ax[b])[0];
+    const str = Object.keys(ax).sort((a, b) => ax[b] - ax[a])[0];
+    const hasWeak = advice.some(item => ADV_AXIS[item.id] === weakAxis);
+    if (!hasWeak && weakAxis !== str) {
+      const cands = (library.advice || []).filter(item => ADV_AXIS[item.id] === weakAxis
+        && !advice.some(x => x.title === item.title));
+      if (cands.length) {
+        const pick = cands[0];
+        advice = advice.slice(0, Math.max(1, advice.length - 1))
+          .concat([{ id: pick.id, title: pick.title, text: pick.text, weak: '补' + weakAxis }]);
+      }
+    }
+  }
   RESULT = profile?.main ? {ax:profile.axes, main:profile.main, sub:profile.sub, labels} : null;
   shareURL = null;
-  const tags = labels.length ? '<ul class="profile-tags">' + labels.map(label =>
-    '<li>' + escapeText(label) + '</li>').join('') + '</ul>' : '';
+  let tags = '';
 
   let profileHTML = '';
   if (RESULT) {
     const {ax,main,sub} = RESULT;
     const A = ARCH[main], S = ARCH[sub];
+    tags = labels.length ? '<p class="profile-say">你是' + escapeText(A.n) + '——' + escapeText(A.s)
+      + '，身上还带一层' + escapeText(S.n) + '。最明显的是这几处：' + escapeText(labels.join('、'))
+      + '。这几样凑在一起，不是随便谁都能同时具备的。</p>' : '';
     profileHTML = '<div class="rhero' + (tags ? ' has-tags' : '') + '"><div class="profile-identity"><span class="em">'
       + escapeText(A.e) + '</span><div class="nm">' + escapeText(A.n) + '</div><dl class="profile-meta">'
       + profileFields(A,S).map(([label,value]) => '<div><dt>' + escapeText(label)
@@ -1009,7 +1042,8 @@ function renderReport({report,profile}) {
       + '<span class="vkind">' + kind + '型</span><span class="vnote">50 分左右 = 随便答的水平</span></div>'
       + '<div class="vline">最硬：' + sorted.slice(0, 2).join('、')
       + '　最松：' + sorted.slice(-2).reverse().join('、') + '</div>'
-      + '<div class="vweak">' + (WEAK[weak] || '') + '</div></div>';
+      + '<div class="vweak">' + (WEAK[weak] || '') + '</div>'
+      + '</div>';
   }
 
   get('rbox').innerHTML = '<section aria-label="人格标签与可视化结果">' + profileHTML
@@ -1020,7 +1054,10 @@ function renderReport({report,profile}) {
     + '<div class="narr">' + analysis.map(item => '<section class="report-analysis"><h3>'
       + escapeText(item.title) + '</h3>' + item.paragraphs.map(text => '<p>' + escapeText(text) + '</p>').join('') + '</section>').join('')
     + '</div></section><section class="report-body" aria-labelledby="advice-title"><h2 class="sec" id="advice-title">综合建议</h2>'
-    + '<div class="narr">' + advice.map(item => '<section><h3>' + escapeText(item.title) + '</h3><p>'
+    + '<div class="narr">' + advice.map(item => '<section'
+      + (item.weak ? ' class="advice-weak"' : '') + '><h3>'
+      + (item.weak ? '<span class="weak-pill">' + escapeText(item.weak) + '</span>' : '')
+      + escapeText(item.title) + '</h3><p>'
       + escapeText(item.text) + '</p></section>').join('') + '</div></section>'
     + '<p class="disc">仅供娱乐与自我了解。不是心理测评，不构成诊断或专业建议。</p>'
     + '<div class="full-export"><button class="btn" id="share-full">保存完整报告</button></div>'

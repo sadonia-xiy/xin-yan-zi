@@ -155,6 +155,20 @@ h2.sec { font-size:24px; line-height:1.3; margin:0 0 24px; color:var(--plum); }
   display:block; font-size:10.5px; letter-spacing:.2em; color:#8a72c9;
   margin-bottom:7px; font-weight:400;
 }
+.verdict {
+  margin:14px 0 0; padding:18px 20px; border-radius:18px;
+  background:linear-gradient(160deg,#efe9ff,#faf7ff); border:1px solid #ddd0f5;
+}
+.vhead { display:flex; align-items:baseline; gap:5px; margin-bottom:10px; flex-wrap:wrap; }
+.vnum { font-size:42px; font-weight:800; color:#3b1a6b; line-height:1; letter-spacing:-.02em; }
+.vunit { font-size:14px; color:#6b5b8a; }
+.vnote { margin-left:auto; font-size:11px; color:#9b8fb5; letter-spacing:.02em; }
+.vkind { margin-left:10px; font-size:12px; letter-spacing:.14em; background:#3b1a6b;
+  color:#faf7ff; padding:4px 11px; border-radius:20px; }
+.vline { font-size:13.5px; color:#4a3570; line-height:1.75; }
+.vweak { margin-top:7px; font-size:13.5px; color:#6b5b8a; line-height:1.75; }
+.scroll-hint { text-align:center; font-size:12px; color:#8a7fa5; letter-spacing:.1em; margin:16px 0 2px; }
+.restart-row { text-align:center; margin:28px 0 12px; }
 .report-body > h2.sec {
   text-align:center; font-size:18px; letter-spacing:.22em; margin:0 0 26px;
   padding:26px 0 18px; position:relative; opacity:.92;
@@ -974,9 +988,34 @@ function renderReport({report,profile}) {
     profileHTML = '<div class="rhero">' + tags + '</div>';
   }
 
+  let verdictHTML = '';
+  if (RESULT) {
+    const ax = RESULT.ax;
+    const sorted = Object.keys(ax).sort((a, b) => ax[b] - ax[a]);
+    const avg = Math.round(sorted.reduce((sum, k) => sum + ax[k], 0) / sorted.length);
+    const spread = ax[sorted[0]] - ax[sorted[sorted.length - 1]];
+    const kind = spread >= 25 ? '偏科' : (avg >= 65 ? '全面' : '均衡');
+    const weak = sorted[sorted.length - 1];
+    const WEAK = {
+      '看人': '别人绕弯说话，你容易直接按字面接。',
+      '自保': '你交底的速度，比你自己想的快。',
+      '布局': '你不提前铺路，机会来了才动手。',
+      '表演': '你不太会换脸，情绪都写在脸上。',
+      '算账': '值不值这笔账，你算得不细。',
+      '底线': '规则和边界上，你松得比多数人早。'
+    };
+    verdictHTML = '<div class="verdict">'
+      + '<div class="vhead"><span class="vnum">' + avg + '</span><span class="vunit">分</span>'
+      + '<span class="vkind">' + kind + '型</span><span class="vnote">50 分左右 = 随便答的水平</span></div>'
+      + '<div class="vline">最硬：' + sorted.slice(0, 2).join('、')
+      + '　最松：' + sorted.slice(-2).reverse().join('、') + '</div>'
+      + '<div class="vweak">' + (WEAK[weak] || '') + '</div></div>';
+  }
+
   get('rbox').innerHTML = '<section aria-label="人格标签与可视化结果">' + profileHTML
+    + verdictHTML
     + '<div class="actions">' + (RESULT ? '<button class="btn" id="share">保存成一张图</button>' : '')
-    + '<button class="btn ghost" id="restart">再测一次</button></div></section>'
+    + '</div><div class="scroll-hint">往下滑，有完整分析和建议 ↓</div></section>'
     + '<section class="report-body" aria-labelledby="analysis-title"><h2 class="sec" id="analysis-title">综合人物分析</h2>'
     + '<div class="narr">' + analysis.map(item => '<section class="report-analysis"><h3>'
       + escapeText(item.title) + '</h3>' + item.paragraphs.map(text => '<p>' + escapeText(text) + '</p>').join('') + '</section>').join('')
@@ -984,7 +1023,8 @@ function renderReport({report,profile}) {
     + '<div class="narr">' + advice.map(item => '<section><h3>' + escapeText(item.title) + '</h3><p>'
       + escapeText(item.text) + '</p></section>').join('') + '</div></section>'
     + '<p class="disc">仅供娱乐与自我了解。不是心理测评，不构成诊断或专业建议。</p>'
-    + '<div class="full-export"><button class="btn" id="share-full">保存完整报告</button></div>';
+    + '<div class="full-export"><button class="btn" id="share-full">保存完整报告</button></div>'
+    + '<div class="restart-row"><button class="btn ghost" id="restart">再测一次</button></div>';
   get('share-full').addEventListener('click',() => makeFullShare(report));
   get('restart').addEventListener('click',reset);
   get('share')?.addEventListener('click',makeShare);

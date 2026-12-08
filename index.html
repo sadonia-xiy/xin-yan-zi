@@ -688,7 +688,7 @@ function makeSummaryCanvas(profile){
     + Math.max(0,statements.length-1)*labelSpacing;
   const headerHeight=Math.max(224,listHeight+44);
   const chartOffset=headerHeight-224;
-  const H=814+chartOffset;
+  const H=900+chartOffset;
   c.width=W*SC; c.height=H*SC;
   x.scale(SC,SC);
 
@@ -775,13 +775,30 @@ function makeSummaryCanvas(profile){
     x.textAlign="right"; x.fillStyle="#625873"; x.font="18px "+IMAGE_FONT; x.fillText(v,W-PAD,y+5);
   });
 
+  const footTop=742+chartOffset;
   x.textAlign="center";
   x.strokeStyle="#d9cce9"; x.lineWidth=1;
-  x.beginPath(); x.moveTo(PAD,742+chartOffset); x.lineTo(W-PAD,742+chartOffset); x.stroke();
-  x.fillStyle="#625873"; x.font="14px "+F; x.fillText("心眼子测试",W/2,779+chartOffset);
+  x.beginPath(); x.moveTo(PAD,footTop); x.lineTo(W-PAD,footTop); x.stroke();
+
+  const qrSize=112, qrX=W-PAD-qrSize, qrY=footTop+24;
+  if (QR_IMAGE.complete && QR_IMAGE.naturalWidth) {
+    x.drawImage(QR_IMAGE,qrX,qrY,qrSize,qrSize);
+  }
+  x.textAlign="left";
+  x.fillStyle="#2b1751"; x.font="bold 21px "+F;
+  x.fillText("扫码测你的心眼子",PAD,footTop+62);
+  x.fillStyle="#6b5b8a"; x.font="15px "+F;
+  x.fillText("33 道情境题，看你的动物原型和六维分布",PAD,footTop+94);
+  x.fillStyle="#9b8fb5"; x.font="13px "+F;
+  x.fillText("心眼子测试",PAD,footTop+122);
 
   return c;
 }
+
+const SHARE_URL = "https://sadonia-xiy.github.io/xin-yan-zi/";
+const QR_DATA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoAQMAAABAK/OWAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAB9UlEQVR4nO2aTY6DMAyFjVh0yRF6FI7WHI2jcASWXaB6kjw7hKmYZaWp31NEi/qlq6f4JxahPittWvPbWL/tIjdNIg/VNB0A6e+iVzhgMHoZ7bdMlz2TmkUm0rHpoVoq02Px06y6ZD89zVgFqsYiTfqgob3QWKRJX7kKUQpKpEn/ilIeovBMt7ouYxrpWHQTaCxDb3/kyKRD0Z3GksfMcNXTDqAkVyL9z2mLO1rr4lltQ3ZI2SAi7hPSsWmviEXuWvOT3ehU+ycHagGIdGAaqWxf77RzJ7tqk06kY9KVy5Z61TfksWK0uWoTLNKB6c5bqHdw+oj3T9xMIqSj07DUfe/ud6RmvU8zVnltBTLpkLSdO8OR9QoshdxXvc/W/zHpL6Br0Mlvr/LM6FzdYu0QEOicbKSj03AVTpLZzxOcJP0G0pFphaVe1meT8XRjA8nkNzako9KrWGkMe80NQUt2E/VrPdKhaUdbHtv69gnI1Ecp0lFpZDNq3DKeEl+oJb6ko9KdmqU8SiUfUrM9pL+J1qZVjktgCzr9LFEV6bD0is/zzBl6qw/1MVYX6bj02wzrMvqkgFc9XZQiTdpDlBxjR492/UeadHPV/lYXN7XqiHRMGvFnsGwGSj55lKbzXAHpqHTT6v3YEqXQt685zUWOTDoUTX1SP+VYbI4V2zSUAAAAAElFTkSuQmCC";
+const QR_IMAGE = new Image();
+QR_IMAGE.src = QR_DATA;
 
 const IMAGE_WIDTH = 750;
 const IMAGE_FONT = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';

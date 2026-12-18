@@ -992,6 +992,7 @@ function reset() {
 }
 
 function renderQuestion() {
+  if (!countedStart) { countedStart = true; countStage('start'); }
   const q = questionnaire.questions[position];
   get('step').textContent = (position + 1) + ' / ' + total;
   get('fill').style.width = ((position + 1) * 100 / total) + '%';
@@ -1048,6 +1049,7 @@ function advance() {
     finished = true;
     save();
     if (!wasFinished) {
+      countStage('finish');
       try {
         fetch("https://quiz-reports.hulike.uk/", {
           method: "POST",
@@ -1204,6 +1206,27 @@ function showPreviousResult() {
   } catch {}
 }
 
+let countedStart = false;
+let dailyVisitor;
+function countStage(stage) {
+  if (location.hostname !== 'xinyaner.cn' && location.hostname !== 'www.xinyaner.cn') return;
+  try {
+    const day = new Date(Date.now() + 8 * 3600000).toISOString().slice(0,10);
+    const key = 'xy_daily_visit';
+    if (dailyVisitor?.day !== day) {
+      try { dailyVisitor = JSON.parse(localStorage.getItem(key)); } catch {}
+      if (dailyVisitor?.day !== day || !dailyVisitor.id) {
+        dailyVisitor = {day, id:crypto.randomUUID()};
+        try { localStorage.setItem(key, JSON.stringify(dailyVisitor)); } catch {}
+      }
+    }
+    fetch('https://quiz-reports.hulike.uk/stage', {
+      method:'POST', keepalive:true, credentials:'omit', referrerPolicy:'no-referrer',
+      body:JSON.stringify({stage, id:dailyVisitor.id})
+    }).catch(() => {});
+  } catch {}
+}
+
 function restore() {
   const params = new URLSearchParams(location.search);
   if (params.has('a')) {
@@ -1255,6 +1278,7 @@ function startQuiz() {
   renderQuestion();
 }
 get('start').addEventListener('click',startQuiz);
+if (!new URLSearchParams(location.search).has('a')) countStage('visit');
 restore();
 
 
